@@ -12,6 +12,10 @@ import {
   Line,
   Circle,
   Rect,
+  Path,
+  Defs,
+  LinearGradient,
+  Stop,
   Font,
 } from "@react-pdf/renderer";
 
@@ -519,38 +523,13 @@ const styles = StyleSheet.create({
     color: "#435a3e",
     textAlign: "center",
   },
-  trendBlock: {
-    marginBottom: 4,
+  evoBlock: {
+    marginBottom: 3,
   },
-  trendHeading: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 1,
-  },
-  trendTitle: {
-    fontSize: 7.3,
-    fontWeight: 700,
-    color: "#2f352e",
-  },
-  trendValue: {
-    fontSize: 7,
-    fontWeight: 700,
-    color: "#3e6d43",
-  },
-  trendChart: {
-    width: 146,
-    height: 20,
-    alignSelf: "center",
-  },
-  trendDates: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: -1,
-  },
-  trendDate: {
-    fontSize: 5.7,
-    color: "#838a80",
+  evoChart: {
+    width: "100%",
+    height: 50,
+    marginTop: 0,
   },
   comparisonCard: {
     top: 563,
@@ -592,8 +571,9 @@ const styles = StyleSheet.create({
   },
   comparisonChart: {
     width: 116,
-    height: 23,
-    marginTop: 2,
+    height: 38,
+    marginTop: 4,
+    alignSelf: "center",
   },
   footerLayer: {
     position: "absolute",
@@ -831,58 +811,189 @@ function EvolutionTrend({
   color: string;
   values: Array<{ label: string; value: number }>;
 }) {
-  const valid = values.filter((point) => Number.isFinite(point.value));
-  const width = 146;
-  const height = 20;
-  const left = 6;
-  const right = width - 6;
-  const min = valid.length ? Math.min(...valid.map((point) => point.value)) : 0;
-  const max = valid.length ? Math.max(...valid.map((point) => point.value)) : 1;
-  const range = Math.max(max - min, Math.abs(max) * 0.08, 1);
-  const plotted = valid.map((point, index) => ({
-    ...point,
-    x: valid.length === 1 ? width / 2 : left + ((right - left) * index) / (valid.length - 1),
-    y: 15 - ((point.value - min) / range) * 10,
-  }));
+  const W = 148;
+  const H = 50;
+  const centerX = W / 2;
+  const arcY = 34;
+  const radius = 25;
+  const valid = values.filter(
+    (point) => Number.isFinite(point.value) && point.value >= 0
+  );
+  const first = valid[0];
+  const current = valid[valid.length - 1];
+  const firstValue = first?.value ?? 0;
+  const currentValue = current?.value ?? 0;
+  const variationWindow = Math.max(Math.abs(firstValue) * 0.12, 1);
+  const variation = first && current
+    ? (currentValue - firstValue) / (variationWindow * 2)
+    : 0;
+  const progress = Math.max(0.08, Math.min(0.92, 0.5 + variation));
+  const trackColor =
+    color === "#73956a" ? "#dfe9dc" : color === "#4a7dbd" ? "#d8e1ef" : "#efbebe";
+  const makeArcPath = (arcProgress: number) => {
+    const steps = Math.max(8, Math.ceil(arcProgress * 24));
+    return Array.from({ length: steps + 1 }, (_, index) => {
+      const angle = Math.PI - (Math.PI * arcProgress * index) / steps;
+      const x = centerX + radius * Math.cos(angle);
+      const y = arcY - radius * Math.sin(angle);
+      return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+    }).join(" ");
+  };
 
   return (
-    <View style={styles.trendBlock}>
-      <View style={styles.trendHeading}>
-        <Text style={styles.trendTitle}>{title}</Text>
-        {valid.length ? (
-          <Text style={[styles.trendValue, { color }]}>{toFixedPt(valid[valid.length - 1].value)}</Text>
+    <View style={styles.evoBlock}>
+      <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#1a1a1a", marginBottom: 3 }}>
+        {title}
+      </Text>
+      <Svg width={W} height={H} style={styles.evoChart}>
+        <Path
+          d={makeArcPath(1)}
+          fill="none"
+          stroke={trackColor}
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+        {current ? (
+          <Path
+            d={makeArcPath(progress)}
+            fill="none"
+            stroke={color}
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
         ) : null}
-      </View>
-      <Svg width={width} height={height} style={styles.trendChart}>
-        <Line x1={left} y1={15} x2={right} y2={15} stroke="#e2e8df" strokeWidth={1.5} />
-        {plotted.slice(1).map((point, index) => (
-          <Line
-            key={`line-${index}`}
-            x1={plotted[index].x}
-            y1={plotted[index].y}
-            x2={point.x}
-            y2={point.y}
-            stroke={color}
-            strokeWidth={1.4}
-          />
-        ))}
-        {plotted.map((point, index) => (
-          <Circle
-            key={`dot-${index}`}
-            cx={point.x}
-            cy={point.y}
-            r={2}
-            fill="#ffffff"
-            stroke={color}
-            strokeWidth={1.1}
-          />
-        ))}
+        {first ? (
+          <>
+            <Text x={10} y={33} textAnchor="start" style={{ fontSize: 7, fill: "#1a1a1a" }}>
+              {toFixedPt(firstValue)}
+            </Text>
+            <Text x={10} y={47} textAnchor="start" style={{ fontSize: 6, fill: "#888" }}>
+              {first.label}
+            </Text>
+          </>
+        ) : null}
+        {current ? (
+          <>
+            <Text
+              x={centerX}
+              y={38}
+              textAnchor="middle"
+              style={{ fontSize: 10, fill: "#1a1a1a", fontWeight: 700 }}
+            >
+              {toFixedPt(currentValue)}
+            </Text>
+            <Text
+              x={W - 10}
+              y={33}
+              textAnchor="end"
+              style={{ fontSize: 7, fill: "#1a1a1a" }}
+            >
+              {toFixedPt(currentValue)}
+            </Text>
+            <Text x={W - 10} y={47} textAnchor="end" style={{ fontSize: 6, fill: "#888" }}>
+              {current.label}
+            </Text>
+          </>
+        ) : null}
       </Svg>
-      <View style={styles.trendDates}>
-        <Text style={styles.trendDate}>{valid[0]?.label || ""}</Text>
-        <Text style={styles.trendDate}>{valid[valid.length - 1]?.label || ""}</Text>
-      </View>
     </View>
+  );
+}
+
+function EvolutionSparkline({
+  points,
+  color,
+}: {
+  points: Array<{ label: string; value: number }>;
+  color: string;
+}) {
+  const W = 116;
+  const H = 38;
+  const left = 8;
+  const right = 8;
+  const top = 6;
+  const bottom = 11;
+  const valid = points.filter(
+    (point) => Number.isFinite(point.value) && point.value > 0
+  );
+  if (!valid.length) return null;
+
+  const graphPoints =
+    valid.length === 2
+      ? [
+          valid[0],
+          {
+            label: valid[1].label,
+            value: (valid[0].value + valid[1].value) / 2,
+          },
+          valid[1],
+        ]
+      : valid;
+  const values = graphPoints.map((point) => point.value);
+  const minValue = Math.min(...values);
+  const maxValue = Math.max(...values);
+  const spread = Math.max(maxValue - minValue, Math.abs(maxValue) * 0.08, 1);
+  const scaleMin = minValue - spread * 0.25;
+  const scaleMax = maxValue + spread * 0.25;
+  const plotW = W - left - right;
+  const plotH = H - top - bottom;
+  const plotted = graphPoints.map((point, index) => ({
+    ...point,
+    x: graphPoints.length === 1
+      ? left + plotW / 2
+      : left + (plotW * index) / (graphPoints.length - 1),
+    y: top + ((scaleMax - point.value) / Math.max(1, scaleMax - scaleMin)) * plotH,
+  }));
+  const lineD = plotted
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
+    .join(" ");
+  const first = plotted[0];
+  const last = plotted[plotted.length - 1];
+  const baselineY = top + plotH;
+  const areaD = `${lineD} L ${last.x} ${baselineY} L ${first.x} ${baselineY} Z`;
+  const gradientId = `evolution-gradient-${color.replace("#", "")}`;
+
+  return (
+    <Svg width={W} height={H} style={styles.comparisonChart}>
+      <Defs>
+        <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0%" stopColor={color} stopOpacity={0.28} />
+          <Stop offset="100%" stopColor={color} stopOpacity={0.02} />
+        </LinearGradient>
+      </Defs>
+      <Line
+        x1={left}
+        y1={baselineY}
+        x2={W - right}
+        y2={baselineY}
+        stroke="#e1e1e1"
+        strokeWidth={0.7}
+      />
+      <Path d={areaD} fill={`url(#${gradientId})`} stroke="none" />
+      <Path d={lineD} fill="none" stroke={color} strokeWidth={1.2} />
+      {plotted.map((point, index) => (
+        <Circle
+          key={`comparison-point-${index}`}
+          cx={point.x}
+          cy={point.y}
+          r={2.1}
+          fill="#fff"
+          stroke={color}
+          strokeWidth={1.1}
+        />
+      ))}
+      {plotted.map((point, index) => (
+        <Text
+          key={`comparison-date-${index}`}
+          x={point.x}
+          y={H - 1}
+          textAnchor="middle"
+          style={{ fontSize: 5.5, fill: "#888" }}
+        >
+          {point.label}
+        </Text>
+      ))}
+    </Svg>
   );
 }
 
@@ -917,47 +1028,7 @@ function ComparisonBox({
         {toFixedPt(value)} {unit}
       </Text>
       <Text style={[styles.comparisonDelta, { color: deltaColor }]}>{deltaLabel}</Text>
-      {valid.length > 1 ? (
-        <Svg width={116} height={23} style={styles.comparisonChart}>
-          <Line x1={5} y1={19} x2={111} y2={19} stroke="#e5e7eb" strokeWidth={0.7} />
-          {valid.slice(1).map((point, index) => {
-            const min = Math.min(...valid.map((item) => item.value));
-            const max = Math.max(...valid.map((item) => item.value));
-            const range = Math.max(max - min, Math.abs(max) * 0.08, 1);
-            const x1 = 5 + (106 * index) / Math.max(1, valid.length - 1);
-            const x2 = 5 + (106 * (index + 1)) / Math.max(1, valid.length - 1);
-            const y1 = 16 - ((valid[index].value - min) / range) * 11;
-            const y2 = 16 - ((point.value - min) / range) * 11;
-            return (
-              <Line
-                key={`comparison-line-${index}`}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke={color}
-                strokeWidth={1.2}
-              />
-            );
-          })}
-          {valid.map((point, index) => {
-            const min = Math.min(...valid.map((item) => item.value));
-            const max = Math.max(...valid.map((item) => item.value));
-            const range = Math.max(max - min, Math.abs(max) * 0.08, 1);
-            return (
-              <Circle
-                key={`comparison-dot-${index}`}
-                cx={5 + (106 * index) / Math.max(1, valid.length - 1)}
-                cy={16 - ((point.value - min) / range) * 11}
-                r={1.7}
-                fill="#ffffff"
-                stroke={color}
-                strokeWidth={1}
-              />
-            );
-          })}
-        </Svg>
-      ) : null}
+      {valid.length > 1 ? <EvolutionSparkline points={valid} color={color} /> : null}
     </View>
   );
 }
