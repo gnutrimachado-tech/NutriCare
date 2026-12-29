@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import {
   resumoCompleto,
+  obterReferenciasComposicao,
   imagemFrontalUrl,
   imagemLateralUrl,
 } from "@/lib/bodyComposition";
@@ -34,6 +35,8 @@ type BodyShape = {
   pesoKg?: number;
   bodyFatPct?: number | null;
   massaMuscularKg?: number | null;
+  massaMuscularEsqueleticaKg?: number | null;
+  imme?: number | null;
   massaAdiposaKg?: number | null;
   aguaPct?: number | null;
   protocolLabel?: string;
@@ -98,10 +101,15 @@ export async function POST(req: NextRequest) {
       idade: Number(body.idade) || 0,
       sexo,
       pctAgua: Number(body.aguaPct) || 0,
-      massaMagraKg: Number(body.massaMuscularKg) || 0,
+      // Massa livre de gordura é calculada pela função compartilhada:
+      // peso total - massa adiposa. Não confundir com massa muscular esquelética.
+      massaMagraKg: Number(body.massaLivreGorduraKg) || 0,
       massaGordaKg: Number(body.massaAdiposaKg) || 0,
       bfPct: Number(body.bodyFatPct) || 0,
+      massaMuscularEsqueleticaKg: Number(body.massaMuscularEsqueleticaKg) || 0,
+      imme: Number(body.imme) || 0,
     });
+    const referencias = obterReferenciasComposicao(sexo, Number(body.idade) || 0);
 
     // Evolução: 1ª (fixa) + 2ª + 3ª = ATUAL (ainda não gravada porque envio não salva).
     // REGRA: ordena pela DATA DA AVALIAÇÃO informada pelo nutri.
@@ -205,14 +213,14 @@ export async function POST(req: NextRequest) {
         imme: resumo.imme,
         img: resumo.img,
         ffmi: resumo.ffmi,
-        classificacaoAgua: resumo.classificacoes.agua,
-        classificacaoMassaMuscular: resumo.classificacoes.massaMuscular,
-        classificacaoImme: resumo.classificacoes.imme,
-        classificacaoMassaLivre: resumo.classificacoes.massaLivreGordura,
-        classificacaoMassaAdiposa: resumo.classificacoes.massaAdiposa,
-        classificacaoImg: resumo.classificacoes.img,
+        classificacaoAgua: { ...resumo.classificacoes.agua, referencia: referencias.agua },
+        classificacaoMassaMuscular: { ...resumo.classificacoes.massaMuscular, referencia: referencias.massaMuscular },
+        classificacaoImme: { ...resumo.classificacoes.imme, referencia: referencias.imme },
+        classificacaoMassaLivre: { ...resumo.classificacoes.massaLivreGordura, referencia: referencias.massaLivreGordura },
+        classificacaoMassaAdiposa: { ...resumo.classificacoes.massaAdiposa, referencia: referencias.massaAdiposa },
+        classificacaoImg: { ...resumo.classificacoes.img, referencia: referencias.img },
         classificacaoFfmi: resumo.classificacoes.ffmi,
-        classificacaoGordura: resumo.classificacoes.gordura,
+        classificacaoGordura: { ...resumo.classificacoes.gordura, referencia: referencias.gordura },
         imagemFrenteUrl,
         imagemLateralUrl: imagemLateralUrlV,
         compareResults: Boolean(body.compareResults),
