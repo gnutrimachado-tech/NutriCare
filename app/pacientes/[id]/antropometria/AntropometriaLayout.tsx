@@ -963,11 +963,13 @@ export default function AntropometriaLayout({
 
     if (!protocoloAtual || !canCalculate) {
       const bodyFatPct = bodyFatDireto;
+      // Quando existe percentual de gordura, a massa adiposa deve ser
+      // sempre derivada do peso x percentual. O valor persistido antigo só
+      // serve de fallback quando não há percentual disponível.
       const massaAdiposa =
-        massaAdiposaDiretaValida ??
-        (bodyFatPct !== null && pesoKg > 0
+        bodyFatPct !== null && pesoKg > 0
           ? round1((pesoKg * bodyFatPct) / 100)
-          : null);
+          : massaAdiposaDiretaValida;
       return {
         bodyFatPct,
         density: null,
@@ -994,9 +996,12 @@ export default function AntropometriaLayout({
         : null;
     const bodyFatPct = bodyFatDireto ?? bodyFatCalculado;
 
+    // Mantém a fórmula única da composição corporal: peso x % de gordura.
+    // O valor direto persistido é fallback apenas quando não há percentual.
     const massaAdiposa =
-      massaAdiposaDiretaValida ??
-      (bodyFatPct !== null ? round1((pesoKg * bodyFatPct) / 100) : null);
+      bodyFatPct !== null && pesoKg > 0
+        ? round1((pesoKg * bodyFatPct) / 100)
+        : massaAdiposaDiretaValida;
 
     const massaMuscular =
       massaAdiposa !== null ? round1(pesoKg - massaAdiposa) : null;
