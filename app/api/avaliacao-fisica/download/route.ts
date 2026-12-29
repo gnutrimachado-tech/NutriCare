@@ -34,6 +34,7 @@ type BodyShape = {
   alturaCm?: number;
   pesoKg?: number;
   bodyFatPct?: number | null;
+  massaLivreGorduraKg?: number | null;
   massaMuscularKg?: number | null;
   massaMuscularEsqueleticaKg?: number | null;
   imme?: number | null;
