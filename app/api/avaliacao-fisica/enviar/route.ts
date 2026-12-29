@@ -302,11 +302,11 @@ export async function POST(req: NextRequest) {
       <div style="font-size:15px;font-weight:700;color:#166534;margin-bottom:8px;">Resumo principal</div>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.8;color:#166534;">
         <li>Peso: <strong>${resumo.pesoKg.toFixed(1).replace(".", ",")} kg</strong></li>
-        <li>Músculo esquelético (estimado): <strong>${resumo.massaMuscularEsqueleticaKg.toFixed(1).replace(".", ",")} kg</strong> (${esc(resumo.classificacoes.massaMuscular.label)}; ref. ${esc(resumo.classificacoes.massaMuscular.referencia || "")})</li>
-        <li>Índice de massa gorda: <strong>${resumo.img.toFixed(2).replace(".", ",")} kg/m²</strong> (${esc(resumo.classificacoes.img.label)}; ref. ${esc(resumo.classificacoes.img.referencia || "")})</li>
-        <li>Massa livre de gordura: <strong>${resumo.massaMagraKg.toFixed(1).replace(".", ",")} kg</strong> (ref. ${esc(resumo.classificacoes.massaLivreGordura.referencia || "")})</li>
-        <li>Percentual de gordura: <strong>${resumo.bfPct.toFixed(1).replace(".", ",")}%</strong> (${esc(resumo.classificacoes.gordura.label)}; ref. ${esc(resumo.classificacoes.gordura.referencia || "")})</li>
-        <li>Água corporal: <strong>${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1).replace(".", ",") + "%" : "—"}</strong> (${esc(resumo.classificacoes.agua?.label || "—")}; ref. ${esc(resumo.classificacoes.agua?.referencia || "—")})</li>
+        <li>Músculo esquelético (estimado): <strong>${resumo.massaMuscularEsqueleticaKg.toFixed(1).replace(".", ",")} kg</strong> (${esc(resumo.classificacoes.massaMuscular.label)}; ref. ${esc(referencias.massaMuscular)})</li>
+        <li>Índice de massa gorda: <strong>${resumo.img.toFixed(2).replace(".", ",")} kg/m²</strong> (${esc(resumo.classificacoes.img.label)}; ref. ${esc(referencias.img)})</li>
+        <li>Massa livre de gordura: <strong>${resumo.massaMagraKg.toFixed(1).replace(".", ",")} kg</strong> (ref. ${esc(referencias.massaLivreGordura)})</li>
+        <li>Percentual de gordura: <strong>${resumo.bfPct.toFixed(1).replace(".", ",")}%</strong> (${esc(resumo.classificacoes.gordura.label)}; ref. ${esc(referencias.gordura)})</li>
+        <li>Água corporal: <strong>${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1).replace(".", ",") + "%" : "—"}</strong> (${esc(resumo.classificacoes.agua?.label || "—")}; ref. ${esc(referencias.agua)})</li>
       </ul>
     </div>
 
