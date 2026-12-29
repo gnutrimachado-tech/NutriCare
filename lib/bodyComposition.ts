@@ -328,11 +328,19 @@ export function resumoCompleto(input: AvaliacaoInput) {
   const bfPct = round(input.bfPct, 1);
   const pesoKg = round(input.pesoKg, 1);
   const massaGordaDireta = Number(input.massaGordaKg);
+  // Mantém a mesma regra da aba Antropometria: quando há percentual de
+  // gordura válido, a massa adiposa é sempre peso × percentual / 100.
+  // O valor direto recebido fica como fallback para avaliações sem BF%.
+  const temPercentualGordura =
+    Number.isFinite(Number(input.bfPct)) && Number(input.bfPct) > 0 && Number(input.bfPct) <= 100;
   const massaGordaKg =
-    Number.isFinite(massaGordaDireta) && massaGordaDireta > 0
-      ? round(massaGordaDireta, 1)
-      : round((pesoKg * bfPct) / 100, 1);
-  const massaMagraKg = round(pesoKg - massaGordaKg, 1);
+    temPercentualGordura && pesoKg > 0
+      ? round((pesoKg * bfPct) / 100, 1)
+      : Number.isFinite(massaGordaDireta) && massaGordaDireta > 0
+        ? round(massaGordaDireta, 1)
+        : 0;
+  // Massa livre de gordura não é massa muscular esquelética.
+  const massaMagraKg = round(Math.max(0, pesoKg - massaGordaKg), 1);
   const h = input.alturaCm / 100;
   const massaMuscularDireta = Number(input.massaMuscularEsqueleticaKg);
   const immeInformado =
