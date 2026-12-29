@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       id: salvo.id,
       numeroAvaliacao: posicao >= 0 ? posicao + 1 : historicoAtual.length,
       totalAvaliacoes: historicoAtual.length,
-      atualizada: salvo.atualizada,
+      atualizada: salvo.updated,
       dataAvaliacao: salvo.snapshot.dataAvaliacao || null,
     });
   } catch (e: any) {
