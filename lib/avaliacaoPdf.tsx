@@ -317,13 +317,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   patientName: {
-    fontSize: 14.4,
+    fontSize: 15,
     fontWeight: 700,
     color: "#111111",
     marginBottom: 4,
   },
   patientMeta: {
-    fontSize: 9.1,
+    fontSize: 9.4,
     lineHeight: 1.35,
     color: "#202020",
   },
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     left: 0,
     width: PAGE_WIDTH,
     textAlign: "center",
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: 800,
     color: "#111111",
   },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.94)",
   },
   cardTitle: {
-    fontSize: 8.6,
+    fontSize: 9,
     fontWeight: 700,
     color: "#526c49",
     letterSpacing: 0.8,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   compositionHeadText: {
-    fontSize: 6.8,
+    fontSize: 7.1,
     fontWeight: 700,
     color: "#777f73",
   },
@@ -393,19 +393,19 @@ const styles = StyleSheet.create({
   compositionLabel: {
     width: "42%",
     paddingRight: 3,
-    fontSize: 7.5,
+    fontSize: 7.8,
     color: "#252925",
   },
   compositionReference: {
     width: "21%",
     paddingRight: 2,
-    fontSize: 7.1,
+    fontSize: 7.4,
     color: "#4b5149",
   },
   compositionResult: {
     width: "20%",
     paddingRight: 2,
-    fontSize: 7.6,
+    fontSize: 7.9,
     color: "#242824",
   },
   compositionEval: {
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 4,
     paddingVertical: 1.3,
-    fontSize: 6.4,
+    fontSize: 6.6,
     lineHeight: 1.15,
     fontWeight: 700,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   measurementHeadText: {
-    fontSize: 7,
+    fontSize: 7.3,
     fontWeight: 700,
     color: "#777f73",
   },
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   measurementLabel: {
     width: "52%",
     paddingRight: 2,
-    fontSize: 7.4,
+    fontSize: 7.7,
     color: "#252925",
   },
   measurementValue: {
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   evolutionIntroText: {
-    fontSize: 8.4,
+    fontSize: 8.7,
     lineHeight: 1.2,
     color: "#3d403c",
     textAlign: "center",
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   evolutionNoteText: {
     flexGrow: 1,
-    fontSize: 6.4,
+    fontSize: 6.7,
     lineHeight: 1.2,
     color: "#435a3e",
     textAlign: "center",
@@ -833,7 +833,7 @@ function EvolutionTrend({
 
   return (
     <View style={styles.evoBlock}>
-      <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#1a1a1a", marginBottom: 3 }}>
+      <Text style={{ fontSize: 8.1, fontWeight: 700, color: "#1a1a1a", marginBottom: 3 }}>
         {title}
       </Text>
       <Svg width={W} height={H} style={styles.evoChart}>
