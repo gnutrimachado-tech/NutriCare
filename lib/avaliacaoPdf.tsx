@@ -493,6 +493,7 @@ const styles = StyleSheet.create({
   evolutionFigures: {
     width: 74,
     height: 54,
+    objectFit: "contain",
     marginBottom: 4,
   },
   evolutionIntroText: {
@@ -518,7 +519,7 @@ const styles = StyleSheet.create({
   },
   evolutionNoteText: {
     flexGrow: 1,
-    fontSize: 6.6,
+    fontSize: 6.4,
     lineHeight: 1.2,
     color: "#435a3e",
     textAlign: "center",
@@ -555,18 +556,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   comparisonLabel: {
-    fontSize: 8.3,
+    fontSize: 8.6,
     fontWeight: 700,
     color: "#232823",
     marginBottom: 1,
   },
   comparisonValue: {
-    fontSize: 12.3,
+    fontSize: 13,
     fontWeight: 800,
     color: "#181b18",
   },
   comparisonDelta: {
-    fontSize: 7.2,
+    fontSize: 7.5,
     marginTop: 2,
   },
   comparisonChart: {
@@ -685,23 +686,9 @@ function MeasurementCard({
   );
 }
 
-function PersonFigures() {
-  return (
-    <Svg width={74} height={54} viewBox="0 0 120 90" style={styles.evolutionFigures}>
-      <Circle cx={36} cy={15} r={8} fill="#121212" />
-      <Rect x={27} y={25} width={18} height={31} rx={7} fill="#121212" />
-      <Rect x={18} y={27} width={7} height={28} rx={3.5} fill="#121212" />
-      <Rect x={47} y={27} width={7} height={28} rx={3.5} fill="#121212" />
-      <Rect x={29} y={54} width={7} height={29} rx={3.5} fill="#121212" />
-      <Rect x={38} y={54} width={7} height={29} rx={3.5} fill="#121212" />
-      <Circle cx={80} cy={15} r={8} fill="#121212" />
-      <Rect x={71} y={25} width={18} height={31} rx={7} fill="#121212" />
-      <Rect x={62} y={27} width={7} height={28} rx={3.5} fill="#121212" />
-      <Rect x={91} y={27} width={7} height={28} rx={3.5} fill="#121212" />
-      <Rect x={73} y={54} width={7} height={29} rx={3.5} fill="#121212" />
-      <Rect x={82} y={54} width={7} height={29} rx={3.5} fill="#121212" />
-    </Svg>
-  );
+function EvolutionFigure() {
+  const silhouette = fileToDataUri("/images/avaliacao/silueta.png");
+  return silhouette ? <Image src={silhouette} style={styles.evolutionFigures} /> : null;
 }
 
 function ChartBarsIcon() {
@@ -718,16 +705,20 @@ function EvolutionIntro() {
   return (
     <View style={styles.evolutionIntro}>
       <View style={styles.evolutionIntroTop}>
-        <PersonFigures />
+        <EvolutionFigure />
         <Text style={styles.evolutionIntroText}>
-          Acompanhe aqui seus resultados ao longo do tempo, com base nos parâmetros avaliados
+          Acompanhe aqui seus resultados ao
+          {"\n"}longo do tempo, com base nos
+          {"\n"}parâmetros avaliados
         </Text>
       </View>
       <View style={styles.evolutionNote}>
         <ChartBarsIcon />
         <Text style={styles.evolutionNoteText}>
-          Na sua próxima avaliação, este espaço exibirá um gráfico com sua evolução de peso,
-          massa muscular e % de gordura
+          Na sua próxima avaliação, este espaço
+          {"\n"}exibirá um gráfico com sua evolução
+          {"\n"}de peso, massa muscular e
+          {"\n"}% de gordura
         </Text>
       </View>
     </View>
