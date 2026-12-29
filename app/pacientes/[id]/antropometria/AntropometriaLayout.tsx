@@ -1334,7 +1334,6 @@ export default function AntropometriaLayout({
       circunferencias: currentCircunferencias,
       resumo: {
         pesoKg,
-        alturaCm,
         bodyFatPct: result.bodyFatPct,
         massaMuscularKg: massaMuscularEsqueleticaKg,
         massaMuscularEsqueleticaKg,
