@@ -66,17 +66,12 @@ export function evolucaoPontoDeRegistro(
   const baseData: any = snap?.dataAvaliacao || r.data_avaliacao || r.created_at || null;
   const skeletalMass = Number(snap?.resumo.massaMuscularEsqueleticaKg);
   const imme = Number(snap?.resumo.imme);
-  const legacyFatFreeMass = Number(
-    snap?.resumo.massaMuscularKg ?? r.massa_muscular
-  );
   const skeletalMassKg =
     Number.isFinite(skeletalMass) && skeletalMass > 0
       ? skeletalMass
-      : Number.isFinite(legacyFatFreeMass) && legacyFatFreeMass > 0
-        ? legacyFatFreeMass * 0.45
-        : Number.isFinite(imme) && imme > 0 && Number(alturaCm) > 0
-          ? imme * (Number(alturaCm) / 100) ** 2
-          : null;
+      : Number.isFinite(imme) && imme > 0 && Number(alturaCm) > 0
+        ? imme * (Number(alturaCm) / 100) ** 2
+        : null;
   return {
     id: r.id,
     data: fmtData(baseData),
@@ -139,8 +134,6 @@ type PersistArgs = {
   resumo: AvaliacaoHistoricoResumo;
 };
 
-const FRACAO_MUSCULO_ESQUELETICO_ESTIMADA = 0.45;
-
 function toNullableNumber(value: unknown) {
   if (value === null || value === undefined) return null;
   if (typeof value === "string" && !value.trim()) return null;
@@ -170,17 +163,6 @@ export function obterMassaMuscularHistorica(
     const alturaMetros = altura / 100;
     const massaKg = imme * alturaMetros * alturaMetros;
     return Math.round(massaKg * 10) / 10;
-  }
-
-  const massaLivreGordura = toNullableNumber(
-    snapshot?.resumo.massaLivreGorduraKg ??
-      snapshot?.resumo.massaMuscularKg ??
-      massaMuscularLegada
-  );
-  if (massaLivreGordura !== null && massaLivreGordura > 0) {
-    return Math.round(
-      massaLivreGordura * FRACAO_MUSCULO_ESQUELETICO_ESTIMADA * 10
-    ) / 10;
   }
 
   return null;
