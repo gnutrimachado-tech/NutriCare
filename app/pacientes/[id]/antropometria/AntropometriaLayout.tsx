@@ -1788,6 +1788,19 @@ export default function AntropometriaLayout({
                 ) : null}
               </div>
             </div>
+
+            {massaLivreGorduraClass ? (
+              <div style={{ ...resultItemStyle, border: "1px solid #dcfce7" }}>
+                <div style={{ ...resultIconGreen, background: massaLivreGorduraClass.cor === "amarelo" ? "#fef3c7" : "#ecfdf5", color: massaLivreGorduraClass.cor === "amarelo" ? "#b45309" : "#16a34a" }}>🧩</div>
+                <div>
+                  <div style={{ ...resultTitleGreen, color: massaLivreGorduraClass.cor === "amarelo" ? "#b45309" : "#16a34a" }}>Massa livre de gordura</div>
+                  <div style={resultValueStyle}>{formatPt(result.massaLivreGordura, " kg")}</div>
+                  <div style={classifPill(massaLivreGorduraClass)}>
+                    {massaLivreGorduraClass.label}
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           {!canCalculate && (
