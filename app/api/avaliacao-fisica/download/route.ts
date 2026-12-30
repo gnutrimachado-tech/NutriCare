@@ -50,6 +50,16 @@ type BodyShape = {
   evolucaoSelecionadaIds?: string[];
 };
 
+function chaveData(d: Date | string | null | undefined) {
+  if (!d) return "";
+  if (typeof d === "string") {
+    const iso = d.match(/^(\\d{4}-\\d{2}-\\d{2})/);
+    if (iso) return iso[1];
+  }
+  const date = new Date(d);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+}
+
 function fmtData(d: Date | string | null | undefined) {
   if (!d) return "";
   // String "YYYY-MM-DD": formata direto, sem conversão de fuso (evita o dia
@@ -116,15 +126,16 @@ export async function POST(req: NextRequest) {
     const rotativas = await listarUltimasTresAvaliacoes(pacienteId);
     // Se o PDF for gerado depois de salvar, exclui o registro atual para não
     // duplicá-lo no gráfico.
+    const dataAtualKey = chaveData(body.dataAvaliacao);
     const historicoAnterior = ordenarAvaliacoes(
       rotativas.filter((r) => {
         if (body.avaliacaoId && r.id === body.avaliacaoId) return false;
-        // Sem ID de edição, exclui o registro da mesma data para não repetir
-        // a avaliação atual na coluna "Antes".
-        if (!body.avaliacaoId && body.dataAvaliacao) {
-          return fmtData(r.data_avaliacao || r.created_at) !== fmtData(body.dataAvaliacao);
-        }
-        return true;
+        const dataRegistroKey = chaveData(r.data_avaliacao || r.created_at);
+        // Só considera como "Antes" avaliações com data estritamente anterior
+        // à data selecionada na aba Antropometria. Mesma data ou data futura
+        // nunca pode preencher a coluna anterior.
+        if (dataAtualKey && dataRegistroKey) return dataRegistroKey < dataAtualKey;
+        return !body.avaliacaoId || r.id !== body.avaliacaoId;
       })
     );
     const idsSelecionados = new Set(body.evolucaoSelecionadaIds || []);
