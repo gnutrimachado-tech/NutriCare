@@ -9,7 +9,7 @@ import {
   classificarAgua,
   classificarMassaMuscular,
   classificarMassaAdiposa,
-  classificarIMG,
+  classificarIMME,
   classificarMassaLivreGordura,
   classificarFFMI,
   classificarPercentualGordura,
@@ -1011,7 +1011,7 @@ export default function AntropometriaLayout({
       bodyFatPct: bodyFatPct !== null ? round1(bodyFatPct) : null,
       density: calc.density !== null ? round1(calc.density) : null,
       massaAdiposa,
-      massaMuscular,
+      massaLivreGordura: massaMuscular,
       formulaLabel: calc.formulaLabel,
     };
   }, [
@@ -1060,7 +1060,7 @@ export default function AntropometriaLayout({
   useEffect(() => {
     syncRef.current = () => {
       if (
-        result.massaMuscular === null &&
+        result.massaLivreGordura === null &&
         result.bodyFatPct === null &&
         result.massaAdiposa === null &&
         aguaCorporalPct === null
@@ -1125,8 +1125,8 @@ export default function AntropometriaLayout({
     result.massaAdiposa !== null && alturaCm > 0
       ? calcularIMG(result.massaAdiposa, alturaCm) : 0;
   const ffmiVal: number =
-    result.massaMuscular !== null && alturaCm > 0
-      ? calcularFFMI(result.massaMuscular, alturaCm) : 0;
+    result.massaLivreGordura !== null && alturaCm > 0
+      ? calcularFFMI(result.massaLivreGordura, alturaCm) : 0;
   const massaMuscularClass =
     massaMuscularEsqueleticaKg !== null
       ? classificarMassaMuscular(massaMuscularEsqueleticaKg, sexoCodigo, idade)
@@ -1135,10 +1135,10 @@ export default function AntropometriaLayout({
     result.massaAdiposa !== null && result.massaAdiposa > 0
       ? classificarMassaAdiposa(result.massaAdiposa, sexoCodigo, idade)
       : null;
-  const imgClass  = imgVal  > 0 ? classificarIMG(imgVal,  sexoCodigo, idade) : null;
+  const immeClass = immeVal > 0 ? classificarIMME(immeVal, sexoCodigo, idade) : null;
   const massaLivreGorduraClass =
-    result.massaMuscular !== null && result.massaMuscular > 0
-      ? classificarMassaLivreGordura(result.massaMuscular, sexoCodigo, idade)
+    result.massaLivreGordura !== null && result.massaLivreGordura > 0
+      ? classificarMassaLivreGordura(result.massaLivreGordura, sexoCodigo, idade)
       : null;
   const ffmiClass = ffmiVal > 0 ? classificarFFMI(ffmiVal, sexoCodigo) : null;
   const gorduraClass = result.bodyFatPct !== null
@@ -1342,7 +1342,7 @@ export default function AntropometriaLayout({
         bodyFatPct: result.bodyFatPct,
         massaMuscularKg: massaMuscularEsqueleticaKg,
         massaMuscularEsqueleticaKg,
-        massaLivreGorduraKg: result.massaMuscular,
+        massaLivreGorduraKg: result.massaLivreGordura,
         massaAdiposaKg: result.massaAdiposa,
         aguaPct: aguaCorporalPct,
         imme: immeVal,
@@ -1375,7 +1375,7 @@ export default function AntropometriaLayout({
       bodyFatPct: result.bodyFatPct,
       massaMuscularKg: massaMuscularEsqueleticaKg,
       massaMuscularEsqueleticaKg,
-      massaLivreGorduraKg: result.massaMuscular,
+      massaLivreGorduraKg: result.massaLivreGordura,
       massaAdiposaKg: result.massaAdiposa,
       aguaPct: aguaCorporalPct,
       protocolLabel: protocoloAtual?.label ?? "",
@@ -1433,7 +1433,7 @@ export default function AntropometriaLayout({
             bodyFatPct: result.bodyFatPct,
             massaMuscularKg: massaMuscularEsqueleticaKg,
             massaMuscularEsqueleticaKg,
-            massaLivreGorduraKg: result.massaMuscular,
+            massaLivreGorduraKg: result.massaLivreGordura,
             massaAdiposaKg: result.massaAdiposa,
             aguaPct: aguaCorporalPct,
             imme: immeVal,
@@ -1751,6 +1751,11 @@ export default function AntropometriaLayout({
                     {massaMuscularClass.label}
                   </div>
                 ) : null}
+                {immeVal > 0 && immeClass ? (
+                  <div style={{ fontSize: 11, color: "#64748b", marginTop: 5 }}>
+                    IMME: {formatPt(immeVal, " kg/m²")} · {immeClass.label}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -1792,46 +1797,6 @@ export default function AntropometriaLayout({
             </div>
           )}
         </div>
-        {imgClass && massaLivreGorduraClass ? (
-          <div style={avaliacaoExtrasCardStyle}>
-            <div style={headerBlockStyle}>
-              <div style={iconBubblePurple}>🏆</div>
-              <div>
-                <h3 style={avaliacaoExtrasTitleStyle}>Resultados</h3>
-                <p style={avaliacaoExtrasSubtitleStyle}>
-                  Resultados calculados a partir do protocolo selecionado
-                </p>
-              </div>
-            </div>
-
-            <div style={resultsGridStyle}>
-              <div style={{ ...resultItemStyle, border: "1px solid #fed7aa" }}>
-                <div style={{ ...resultIconOrange, background: metricClassColor("gordura").iconBg, color: metricClassColor("gordura").icon }}>📏</div>
-                <div>
-                  <div style={{ ...resultTitleOrange, color: metricClassColor("gordura").text }}>Índice de Massa Gorda</div>
-                  <div style={resultValueStyle}>{formatPt(imgVal, " kg/m²")}</div>
-                  {imgClass ? (
-                    <div style={classifPill(imgClass)}>
-                      {imgClass.label}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div style={{ ...resultItemStyle, border: "1px solid #dcfce7" }}>
-                <div style={{ ...resultIconGreen, background: massaLivreGorduraClass.cor === "amarelo" ? "#fef3c7" : "#ecfdf5", color: massaLivreGorduraClass.cor === "amarelo" ? "#b45309" : "#16a34a" }}>🧩</div>
-                <div>
-                  <div style={{ ...resultTitleGreen, color: massaLivreGorduraClass.cor === "amarelo" ? "#b45309" : "#16a34a" }}>Massa Livre de Gordura</div>
-                  <div style={resultValueStyle}>{formatPt(result.massaMuscular, " kg")}</div>
-                  <div style={classifPill(massaLivreGorduraClass)}>
-                    {massaLivreGorduraClass.label}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
         {/* ÁGUA CORPORAL + VO2 MAX — lado a lado */}
         <div style={metricPairGridStyle}>
           <div style={{ ...resultCardStyle, ...metricPairCardStyle, margin: 0 }}>
