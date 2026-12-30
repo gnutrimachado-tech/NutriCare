@@ -174,9 +174,16 @@ export function obterMassaMuscularHistorica(
   const valorDireto = toNullableNumber(
     snapshot?.resumo.massaMuscularEsqueleticaKg
   );
-  const massaLivreGordura = toNullableNumber(
+  const massaLivreGorduraSalva = toNullableNumber(
     snapshot?.resumo.massaLivreGorduraKg
   );
+  const peso = toNullableNumber(snapshot?.resumo.pesoKg);
+  const bfPct = toNullableNumber(snapshot?.resumo.bodyFatPct);
+  const massaLivreGordura =
+    massaLivreGorduraSalva ??
+    (peso !== null && peso > 0 && bfPct !== null && bfPct > 0 && bfPct < 100
+      ? peso * (1 - bfPct / 100)
+      : null);
   if (
     valorDireto !== null &&
     valorDireto > 0 &&
