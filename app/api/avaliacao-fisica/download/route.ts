@@ -117,7 +117,15 @@ export async function POST(req: NextRequest) {
     // Se o PDF for gerado depois de salvar, exclui o registro atual para não
     // duplicá-lo no gráfico.
     const historicoAnterior = ordenarAvaliacoes(
-      rotativas.filter((r) => !body.avaliacaoId || r.id !== body.avaliacaoId)
+      rotativas.filter((r) => {
+        if (body.avaliacaoId && r.id === body.avaliacaoId) return false;
+        // Sem ID de edição, exclui o registro da mesma data para não repetir
+        // a avaliação atual na coluna "Antes".
+        if (!body.avaliacaoId && body.dataAvaliacao) {
+          return fmtData(r.data_avaliacao || r.created_at) !== fmtData(body.dataAvaliacao);
+        }
+        return true;
+      })
     );
     const idsSelecionados = new Set(body.evolucaoSelecionadaIds || []);
     const historicoComparacao = idsSelecionados.size
