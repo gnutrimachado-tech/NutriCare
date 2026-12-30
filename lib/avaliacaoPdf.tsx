@@ -674,24 +674,31 @@ function MeasurementCard({
   title: string;
   rows: Array<{ key: string; label: string; anteriorTxt: string; atualTxt: string }>;
 }) {
+  const temAvaliacaoAnterior = rows.some((row) => row.anteriorTxt !== "—");
+  const labelWidth = temAvaliacaoAnterior ? "52%" : "76%";
+  const valueWidth = temAvaliacaoAnterior ? "24%" : "24%";
   return (
     <>
       <Text style={styles.cardTitle}>{title}</Text>
       <View style={styles.measurementHead}>
-        <Text style={[styles.measurementHeadText, { width: "52%" }]}>
+        <Text style={[styles.measurementHeadText, { width: labelWidth }]}>
           {title.startsWith("DOBRAS") ? "Dobra" : "Medida"}
         </Text>
-        <Text style={[styles.measurementHeadText, { width: "24%", textAlign: "center" }]}>
-          Antes
-        </Text>
-        <Text style={[styles.measurementHeadText, { width: "24%", textAlign: "center" }]}>
+        {temAvaliacaoAnterior ? (
+          <Text style={[styles.measurementHeadText, { width: valueWidth, textAlign: "center" }]}>
+            Antes
+          </Text>
+        ) : null}
+        <Text style={[styles.measurementHeadText, { width: valueWidth, textAlign: "center" }]}>
           Atual
         </Text>
       </View>
       {rows.map((row) => (
         <View style={styles.measurementRow} key={row.key}>
-          <Text style={styles.measurementLabel}>{row.label}</Text>
-          <Text style={styles.measurementValue}>{row.anteriorTxt}</Text>
+          <Text style={[styles.measurementLabel, { width: labelWidth }]}>{row.label}</Text>
+          {temAvaliacaoAnterior ? (
+            <Text style={styles.measurementValue}>{row.anteriorTxt}</Text>
+          ) : null}
           <Text style={styles.measurementValue}>{row.atualTxt}</Text>
         </View>
       ))}
@@ -1039,11 +1046,27 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     fileToDataUri("/layouts/fundo-layout.jpg") ||
     fileToDataUri("/fundo-layout.jpg");
   const { frente } = resolveImagePair(dados, paciente.sexo);
-  const muscleMassKg =
-    dados.massaMuscularEsqueleticaKg ??
-    (hasPositive(dados.imme)
+  const massaLivreGorduraPdf = Math.max(
+    0,
+    Number(dados.pesoKg) - Number(dados.massaGordaKg)
+  );
+  const muscleFromDirect = Number(dados.massaMuscularEsqueleticaKg);
+  const muscleFromImme =
+    hasPositive(dados.imme) && Number(paciente.altura_cm) > 0
       ? Number(dados.imme) * (Number(paciente.altura_cm) / 100) ** 2
-      : Number(dados.massaMagraKg) * 0.45);
+      : 0;
+  // Nunca reutiliza massa livre de gordura como massa muscular.
+  // Se o campo legado vier igual à massa livre de gordura, tenta o valor
+  // reconstruído pelo IMME; se também coincidir, deixa o músculo sem valor.
+  const muscleMassKg =
+    hasPositive(muscleFromDirect) &&
+    Math.abs(muscleFromDirect - massaLivreGorduraPdf) > 0.2
+      ? muscleFromDirect
+      : hasPositive(muscleFromImme) &&
+          Math.abs(muscleFromImme - massaLivreGorduraPdf) > 0.2
+        ? muscleFromImme
+        : 0;
+  const usarReferenciaAdulta = paciente.idade >= 18;
   const circRows = measurementRows(
     CIRC_ORDER,
     CIRC_LABELS,
@@ -1119,39 +1142,39 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
           <CompositionRow label="Peso" reference="" result={`${toFixedPt(dados.pesoKg)} kg`} />
           <CompositionRow
             label="% de água corporal"
-            reference={dados.classificacaoAgua?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoAgua?.referencia : "—"}
             result={hasPositive(dados.pctAgua) ? `${toFixedPt(dados.pctAgua)}%` : "—"}
-            classification={dados.classificacaoAgua}
+            classification={usarReferenciaAdulta ? dados.classificacaoAgua : null}
           />
           <CompositionRow
             label="Massa muscular"
-            reference={dados.classificacaoMassaMuscular?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoMassaMuscular?.referencia : "—"}
             result={`${toFixedPt(muscleMassKg)} kg`}
-            classification={dados.classificacaoMassaMuscular}
+            classification={usarReferenciaAdulta && hasPositive(muscleMassKg) ? dados.classificacaoMassaMuscular : null}
           />
           <CompositionRow
             label={"Índice de Massa Muscular\nEsquelética"}
-            reference={dados.classificacaoImme?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoImme?.referencia : "—"}
             result={`${toFixedPt(dados.imme, 2)} kg/m²`}
-            classification={dados.classificacaoImme}
+            classification={usarReferenciaAdulta ? dados.classificacaoImme : null}
           />
           <CompositionRow
             label="Massa livre de gordura"
-            reference={dados.classificacaoMassaLivre?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoMassaLivre?.referencia : "—"}
             result={`${toFixedPt(dados.massaMagraKg)} kg`}
-            classification={dados.classificacaoMassaLivre}
+            classification={usarReferenciaAdulta ? dados.classificacaoMassaLivre : null}
           />
           <CompositionRow
             label="Massa adiposa"
-            reference={dados.classificacaoMassaAdiposa?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoMassaAdiposa?.referencia : "—"}
             result={`${toFixedPt(dados.massaGordaKg)} kg`}
-            classification={dados.classificacaoMassaAdiposa}
+            classification={usarReferenciaAdulta ? dados.classificacaoMassaAdiposa : null}
           />
           <CompositionRow
             label="% de gordura"
-            reference={dados.classificacaoGordura?.referencia}
+            reference={usarReferenciaAdulta ? dados.classificacaoGordura?.referencia : "—"}
             result={`${toFixedPt(dados.bfPct)}%`}
-            classification={dados.classificacaoGordura}
+            classification={usarReferenciaAdulta ? dados.classificacaoGordura : null}
           />
         </View>
 
