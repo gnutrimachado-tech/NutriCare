@@ -1119,7 +1119,11 @@ export default function AntropometriaLayout({
   const massaMuscularEsqueleticaKg =
     massaMuscularEsqueleticaDireta !== null &&
     Number.isFinite(massaMuscularEsqueleticaDireta) &&
-    massaMuscularEsqueleticaDireta > 0
+    massaMuscularEsqueleticaDireta > 0 &&
+    // Um valor idêntico à massa livre de gordura indica o dado legado
+    // que foi confundido com massa muscular; não reutiliza esse valor.
+    (result.massaLivreGordura === null ||
+      Math.abs(massaMuscularEsqueleticaDireta - result.massaLivreGordura) > 0.2)
       ? round1(massaMuscularEsqueleticaDireta)
       : null;
   const immeVal =
