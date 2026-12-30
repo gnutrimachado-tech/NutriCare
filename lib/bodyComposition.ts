@@ -164,9 +164,6 @@ function classificarTrinca(kind: "baixo-bom-alto" | "baixo-bom-excesso", value: 
   return { status: "ATENCAO", cor: "amarelo", label: "Atenção" };
 }
 
-// Aproximação usada quando o sistema só dispõe da massa magra.
-export const FRACAO_MUSCULO_ESQUELETICO = 0.45;
-
 export function calcularIMME(massaMuscularEsqueleticaKg: number, alturaCm: number) {
   if (!alturaCm || alturaCm <= 0) return 0;
   const h = alturaCm / 100;
