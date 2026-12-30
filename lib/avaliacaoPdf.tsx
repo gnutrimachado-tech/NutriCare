@@ -526,10 +526,10 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   evolutionNoteText: {
-    width: 112,
+    width: 125,
     flexGrow: 0,
-    flexShrink: 1,
-    fontSize: 6.7,
+    flexShrink: 0,
+    fontSize: 6.1,
     fontWeight: 700,
     lineHeight: 1.2,
     color: "#435a3e",
@@ -728,11 +728,10 @@ function EvolutionIntro() {
       <View style={styles.evolutionNote}>
         <ChartBarsIcon />
         <Text style={styles.evolutionNoteText}>
-          Na sua próxima avaliação, este espaço
-          {"\n"}exibirá um gráfico com sua evolução
-          {"\n"}de peso, massa muscular e
-          {"\n"}% de gordura
-        </Text>
+          Na sua próxima avaliação, este
+          {"\n"}espaço exibirá um gráfico com sua
+          {"\n"}evolução de peso, massa muscular e
+          {"\n"}% de gordura        </Text>
       </View>
     </View>
   );
