@@ -67,7 +67,12 @@ export async function GET(req: NextRequest) {
               massaMuscularKg,
               massaMuscularEsqueleticaKg: massaMuscularKg,
               massaLivreGorduraKg:
-                snap.resumo.massaLivreGorduraKg ?? snap.resumo.massaMuscularKg,
+                snap.resumo.massaLivreGorduraKg ??
+                (Number(snap.resumo.pesoKg) > 0 &&
+                Number(snap.resumo.bodyFatPct) > 0 &&
+                Number(snap.resumo.bodyFatPct) < 100
+                  ? Number(snap.resumo.pesoKg) * (1 - Number(snap.resumo.bodyFatPct) / 100)
+                  : null),
             }
           : {
           pesoKg: Number(r.peso ?? 0) || null,
