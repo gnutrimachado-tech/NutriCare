@@ -588,6 +588,7 @@ const styles = StyleSheet.create({
     top: PAGE_HEIGHT - 56 - 30,
     left: PAGE_MARGIN_X,
     fontSize: 17,
+    fontWeight: 700,
     color: "#222222",
     fontFamily: HAS_GREAT_VIBES ? "GreatVibes" : "Helvetica-Oblique",
   },
@@ -600,9 +601,10 @@ const styles = StyleSheet.create({
   },
   crn: {
     position: "absolute",
-    top: PAGE_HEIGHT - 56 - 3,
+    top: PAGE_HEIGHT - 56 + 5,
     left: PAGE_MARGIN_X,
     fontSize: 15,
+    fontWeight: 700,
     color: "#3c3c3c",
     fontFamily: HAS_GREAT_VIBES ? "GreatVibes" : "Helvetica-Oblique",
   },
@@ -1022,7 +1024,9 @@ function ComparisonBox({
 export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProps) {
   const logo = fileToDataUri("/logo-nutricare.png");
   const fundo =
-    fileToDataUri("/layouts/fundo-layout.jpg") || fileToDataUri("/fundo-layout.jpg");
+    fileToDataUri("/layouts/publicfundo-layout.jpg.jpg") ||
+    fileToDataUri("/layouts/fundo-layout.jpg") ||
+    fileToDataUri("/fundo-layout.jpg");
   const { frente } = resolveImagePair(dados, paciente.sexo);
   const muscleMassKg =
     dados.massaMuscularEsqueleticaKg ??
@@ -1067,8 +1071,8 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     : "Nutricionista:";
   const crnText = nutricionista?.crn ? `CRN: ${nutricionista.crn}` : "CRN:";
   const signatureWidth = Math.min(
-    Math.max(fullNutriText.length * 5.8, crnText.length * 5.2),
-    CONTENT_WIDTH - 70
+    Math.max(fullNutriText.length * 6.2, crnText.length * 5.8),
+    CONTENT_WIDTH - 24
   );
 
   return (
