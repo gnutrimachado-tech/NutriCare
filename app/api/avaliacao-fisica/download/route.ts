@@ -149,6 +149,7 @@ export async function POST(req: NextRequest) {
     // "Antes" das tabelas de Dobras/Circunferências recebe os valores da
     // avaliação imediatamente anterior. Na primeira avaliação, não há valores
     // anteriores e as medidas informadas aparecem somente na coluna "Atual".
+    const primeiraSnap = primeira ? extrairSnapshotDeEvolucao(primeira) : null;
     const anteriorMedidasSnap = anterior ? extrairSnapshotDeEvolucao(anterior) : null;
     // Com ponte de chaves: biceps_direito/esquerdo (salvos pelo front) entram
     // nas linhas braco_direito/esquerdo do PDF — sem mexer no layout.
