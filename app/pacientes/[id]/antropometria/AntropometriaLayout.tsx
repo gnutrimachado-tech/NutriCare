@@ -16,7 +16,6 @@ import {
   calcularIMME,
   calcularIMG,
   calcularFFMI,
-  FRACAO_MUSCULO_ESQUELETICO,
   type Sexo as SexoBC,
 } from "@/lib/bodyComposition";
 
@@ -1113,17 +1112,16 @@ export default function AntropometriaLayout({
 
   // =================== Composição corporal / IMG / FFMI / % de água ===================
   const sexoCodigo: SexoBC = sexoPaciente === "Feminino" ? "F" : "M";
-  // Estimativa consistente com o fallback já utilizado no PDF:
-  // 45% da massa livre de gordura. Só substitui o valor antigo quando o
-  // protocolo atual foi completamente preenchido e calculado.
+  // Massa muscular esquelética é um parâmetro próprio: não é calculada
+  // como fração da massa livre de gordura. Usa somente o valor muscular
+  // informado na Anamnese; sem esse dado, mantém vazio em vez de inventar
+  // uma estimativa que possa ser confundida com medição.
   const massaMuscularEsqueleticaKg =
-    canCalculate && result.massaLivreGordura !== null
-      ? round1(result.massaLivreGordura * FRACAO_MUSCULO_ESQUELETICO)
-      : massaMuscularEsqueleticaDireta !== null &&
-          Number.isFinite(massaMuscularEsqueleticaDireta) &&
-          massaMuscularEsqueleticaDireta > 0
-        ? round1(massaMuscularEsqueleticaDireta)
-        : null;
+    massaMuscularEsqueleticaDireta !== null &&
+    Number.isFinite(massaMuscularEsqueleticaDireta) &&
+    massaMuscularEsqueleticaDireta > 0
+      ? round1(massaMuscularEsqueleticaDireta)
+      : null;
   const immeVal =
     massaMuscularEsqueleticaKg !== null && alturaCm > 0
       ? calcularIMME(massaMuscularEsqueleticaKg, alturaCm)
