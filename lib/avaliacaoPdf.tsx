@@ -1067,6 +1067,10 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
         ? muscleFromImme
         : 0;
   const usarReferenciaAdulta = paciente.idade >= 18;
+  const immePdf =
+    hasPositive(muscleMassKg) && Number(paciente.altura_cm) > 0
+      ? muscleMassKg / (Number(paciente.altura_cm) / 100) ** 2
+      : 0;
   const circRows = measurementRows(
     CIRC_ORDER,
     CIRC_LABELS,
@@ -1149,19 +1153,19 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
           <CompositionRow
             label="Massa muscular"
             reference={usarReferenciaAdulta ? dados.classificacaoMassaMuscular?.referencia : "—"}
-            result={`${toFixedPt(muscleMassKg)} kg`}
+            result={hasPositive(muscleMassKg) ? `${toFixedPt(muscleMassKg)} kg` : "—"}
             classification={usarReferenciaAdulta && hasPositive(muscleMassKg) ? dados.classificacaoMassaMuscular : null}
           />
           <CompositionRow
             label={"Índice de Massa Muscular\nEsquelética"}
             reference={usarReferenciaAdulta ? dados.classificacaoImme?.referencia : "—"}
-            result={`${toFixedPt(dados.imme, 2)} kg/m²`}
-            classification={usarReferenciaAdulta ? dados.classificacaoImme : null}
+            result={hasPositive(immePdf) ? `${toFixedPt(immePdf, 2)} kg/m²` : "—"}
+            classification={usarReferenciaAdulta && hasPositive(immePdf) ? dados.classificacaoImme : null}
           />
           <CompositionRow
             label="Massa livre de gordura"
             reference={usarReferenciaAdulta ? dados.classificacaoMassaLivre?.referencia : "—"}
-            result={`${toFixedPt(dados.massaMagraKg)} kg`}
+            result={`${toFixedPt(massaLivreGorduraPdf)} kg`}
             classification={usarReferenciaAdulta ? dados.classificacaoMassaLivre : null}
           />
           <CompositionRow
