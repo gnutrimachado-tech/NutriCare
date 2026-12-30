@@ -1066,7 +1066,6 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
           Math.abs(muscleFromImme - massaLivreGorduraPdf) > 0.2
         ? muscleFromImme
         : 0;
-  const usarReferenciaAdulta = paciente.idade >= 18;
   const immePdf =
     hasPositive(muscleMassKg) && Number(paciente.altura_cm) > 0
       ? muscleMassKg / (Number(paciente.altura_cm) / 100) ** 2
@@ -1146,39 +1145,39 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
           <CompositionRow label="Peso" reference="" result={`${toFixedPt(dados.pesoKg)} kg`} />
           <CompositionRow
             label="% de água corporal"
-            reference={usarReferenciaAdulta ? dados.classificacaoAgua?.referencia : "—"}
+            reference={dados.classificacaoAgua?.referencia}
             result={hasPositive(dados.pctAgua) ? `${toFixedPt(dados.pctAgua)}%` : "—"}
-            classification={usarReferenciaAdulta ? dados.classificacaoAgua : null}
+            classification={dados.classificacaoAgua}
           />
           <CompositionRow
             label="Massa muscular"
-            reference={usarReferenciaAdulta ? dados.classificacaoMassaMuscular?.referencia : "—"}
+            reference={dados.classificacaoMassaMuscular?.referencia}
             result={hasPositive(muscleMassKg) ? `${toFixedPt(muscleMassKg)} kg` : "—"}
-            classification={usarReferenciaAdulta && hasPositive(muscleMassKg) ? dados.classificacaoMassaMuscular : null}
+            classification={hasPositive(muscleMassKg) ? dados.classificacaoMassaMuscular : null}
           />
           <CompositionRow
             label={"Índice de Massa Muscular\nEsquelética"}
-            reference={usarReferenciaAdulta ? dados.classificacaoImme?.referencia : "—"}
+            reference={dados.classificacaoImme?.referencia}
             result={hasPositive(immePdf) ? `${toFixedPt(immePdf, 2)} kg/m²` : "—"}
-            classification={usarReferenciaAdulta && hasPositive(immePdf) ? dados.classificacaoImme : null}
+            classification={hasPositive(immePdf) ? dados.classificacaoImme : null}
           />
           <CompositionRow
             label="Massa livre de gordura"
-            reference={usarReferenciaAdulta ? dados.classificacaoMassaLivre?.referencia : "—"}
+            reference={dados.classificacaoMassaLivre?.referencia}
             result={`${toFixedPt(massaLivreGorduraPdf)} kg`}
-            classification={usarReferenciaAdulta ? dados.classificacaoMassaLivre : null}
+            classification={dados.classificacaoMassaLivre}
           />
           <CompositionRow
             label="Massa adiposa"
-            reference={usarReferenciaAdulta ? dados.classificacaoMassaAdiposa?.referencia : "—"}
+            reference={dados.classificacaoMassaAdiposa?.referencia}
             result={`${toFixedPt(dados.massaGordaKg)} kg`}
-            classification={usarReferenciaAdulta ? dados.classificacaoMassaAdiposa : null}
+            classification={dados.classificacaoMassaAdiposa}
           />
           <CompositionRow
             label="% de gordura"
-            reference={usarReferenciaAdulta ? dados.classificacaoGordura?.referencia : "—"}
+            reference={dados.classificacaoGordura?.referencia}
             result={`${toFixedPt(dados.bfPct)}%`}
-            classification={usarReferenciaAdulta ? dados.classificacaoGordura : null}
+            classification={dados.classificacaoGordura}
           />
         </View>
 
