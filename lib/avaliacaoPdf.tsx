@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     left: 0,
     width: PAGE_WIDTH,
     height: PAGE_HEIGHT,
-    opacity: 0.14,
+    opacity: 0.30,
   },
   header: {
     position: "absolute",
