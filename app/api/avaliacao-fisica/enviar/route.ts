@@ -115,9 +115,15 @@ export async function POST(req: NextRequest) {
     // Evolução: 1ª (fixa) + 2ª + 3ª = ATUAL (ainda não gravada porque envio não salva).
     // REGRA: ordena pela DATA DA AVALIAÇÃO informada pelo nutri.
     const rotativas = ordenarAvaliacoes(
-      (await listarUltimasTresAvaliacoes(pacienteId)).filter(
-        (r) => !body.avaliacaoId || r.id !== body.avaliacaoId
-      )
+      (await listarUltimasTresAvaliacoes(pacienteId)).filter((r) => {
+        if (body.avaliacaoId && r.id === body.avaliacaoId) return false;
+        // Sem ID de edição, exclui o registro da mesma data para não repetir
+        // a avaliação atual na coluna "Antes".
+        if (!body.avaliacaoId && body.dataAvaliacao) {
+          return fmtData(r.data_avaliacao || r.created_at) !== fmtData(body.dataAvaliacao);
+        }
+        return true;
+      })
     );
     const idsSelecionados = new Set(body.evolucaoSelecionadaIds || []);
     const historicoComparacao = idsSelecionados.size
