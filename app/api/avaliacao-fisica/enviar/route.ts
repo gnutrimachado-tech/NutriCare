@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
     // avaliação imediatamente anterior. Na primeira avaliação, não há valores
     // anteriores e as medidas informadas aparecem somente na coluna "Atual".
     const primeiraSnap = primeira ? extrairSnapshotDeEvolucao(primeira) : null;
-    const anteriorMedidas = historicoAnterior[historicoAnterior.length - 1] || null;
+    const anteriorMedidas = rotativas[rotativas.length - 1] || null;
     const anteriorMedidasSnap = anteriorMedidas ? extrairSnapshotDeEvolucao(anteriorMedidas) : null;
     // Com ponte de chaves: biceps_direito/esquerdo (salvos pelo front) entram
     // nas linhas braco_direito/esquerdo do PDF — sem mexer no layout.
