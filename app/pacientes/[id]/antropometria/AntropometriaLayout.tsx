@@ -1319,24 +1319,26 @@ export default function AntropometriaLayout({
   const currentDobras = useMemo(() => filterNumericEntries(dobras), [dobras]);
   const currentCircunferencias = useMemo(() => filterNumericEntries(circunferencias), [circunferencias]);
 
-  // Nas tabelas Antes/Atual do PDF, a base permanece na primeira avaliação.
-  // Se a avaliação em edição for essa mesma primeira data, não duplica valores em Antes.
-  const primeiraAvaliacaoParaComparacao = useMemo(() => {
-    const primeiroSnapshot = historicoOrdenado.find((item) => item.snapshot)?.snapshot ?? null;
-    if (!primeiroSnapshot) return null;
+  // As colunas "Antes" usam a avaliação escolhida no seletor "Comparar com".
+  // A avaliação só é anterior quando sua data é estritamente menor que a atual.
+  const avaliacaoBaseParaComparacao = useMemo(() => {
+    const itemSelecionado = historicoOrdenado.find((item) => item.id === avaliacaoBaseId);
+    const snapshot = itemSelecionado?.snapshot ?? null;
+    if (!snapshot) return null;
 
-    const dataPrimeira = toDateInputValue(primeiroSnapshot.dataAvaliacao);
+    const dataBase = toDateInputValue(snapshot.dataAvaliacao || itemSelecionado?.createdAt);
     const dataAtual = toDateInputValue(dataAvaliacaoAtual);
-    return dataPrimeira && dataAtual && dataPrimeira === dataAtual ? null : primeiroSnapshot;
-  }, [historicoOrdenado, dataAvaliacaoAtual]);
+    if (dataBase && dataAtual && dataBase >= dataAtual) return null;
+    return snapshot;
+  }, [historicoOrdenado, avaliacaoBaseId, dataAvaliacaoAtual]);
 
   const previousDobras = useMemo(
-    () => parseSnapshotValues(primeiraAvaliacaoParaComparacao?.dobras as Record<string, string> | undefined),
-    [primeiraAvaliacaoParaComparacao]
+    () => parseSnapshotValues(avaliacaoBaseParaComparacao?.dobras as Record<string, string> | undefined),
+    [avaliacaoBaseParaComparacao]
   );
   const previousCircunferencias = useMemo(
-    () => parseSnapshotValues(primeiraAvaliacaoParaComparacao?.circunferencias as Record<string, string> | undefined),
-    [primeiraAvaliacaoParaComparacao]
+    () => parseSnapshotValues(avaliacaoBaseParaComparacao?.circunferencias as Record<string, string> | undefined),
+    [avaliacaoBaseParaComparacao]
   );
 
   function buildCurrentSnapshot(): AvaliacaoHistoricoSnapshot {
