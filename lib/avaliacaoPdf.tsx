@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     width: 125,
     flexGrow: 0,
     flexShrink: 0,
-    fontSize: 6.1,
+    fontSize: 7.1,
     fontWeight: 700,
     lineHeight: 1.2,
     color: "#435a3e",
@@ -568,7 +568,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   comparisonLabel: {
-    fontSize: 8.6,
+    fontSize: 8.1,
+    lineHeight: 9.2,
     fontWeight: 700,
     color: "#232823",
     marginBottom: 1,
