@@ -975,7 +975,7 @@ export default function AntropometriaLayout({
         bodyFatPct,
         density: null,
         massaAdiposa,
-        massaMuscular:
+        massaLivreGordura:
           massaAdiposa !== null && pesoKg > 0
             ? round1(Math.max(0, pesoKg - massaAdiposa))
             : null,
