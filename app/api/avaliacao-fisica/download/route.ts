@@ -150,15 +150,16 @@ export async function POST(req: NextRequest) {
     // avaliação imediatamente anterior. Na primeira avaliação, não há valores
     // anteriores e as medidas informadas aparecem somente na coluna "Atual".
     const primeiraSnap = primeira ? extrairSnapshotDeEvolucao(primeira) : null;
-    const anteriorMedidasSnap = anterior ? extrairSnapshotDeEvolucao(anterior) : null;
+    const anteriorMedidas = historicoAnterior[historicoAnterior.length - 1] || null;
+    const anteriorMedidasSnap = anteriorMedidas ? extrairSnapshotDeEvolucao(anteriorMedidas) : null;
     // Com ponte de chaves: biceps_direito/esquerdo (salvos pelo front) entram
     // nas linhas braco_direito/esquerdo do PDF — sem mexer no layout.
     const previousDobras = anteriorMedidasSnap
       ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.dobras)
-      : body.previousDobras || {};
+      : {};
     const previousCircunferencias = anteriorMedidasSnap
       ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.circunferencias)
-      : body.previousCircunferencias || {};
+      : {};
     const dataAvaliacaoInicial =
       primeiraSnap?.dataAvaliacao ||
       (primeira?.data_avaliacao || primeira?.created_at)?.toISOString?.() ||
