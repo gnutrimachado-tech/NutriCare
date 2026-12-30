@@ -134,8 +134,10 @@ export async function POST(req: NextRequest) {
         // Só considera como "Antes" avaliações com data estritamente anterior
         // à data selecionada na aba Antropometria. Mesma data ou data futura
         // nunca pode preencher a coluna anterior.
-        if (dataAtualKey && dataRegistroKey) return dataRegistroKey < dataAtualKey;
-        return !body.avaliacaoId || r.id !== body.avaliacaoId;
+        // Sem data atual ou sem data salva, não há base segura para
+        // declarar que o registro é anterior. Nesses casos, não preencher "Antes".
+        if (!dataAtualKey || !dataRegistroKey) return false;
+        return dataRegistroKey < dataAtualKey;
       })
     );
     const idsSelecionados = new Set(body.evolucaoSelecionadaIds || []);
