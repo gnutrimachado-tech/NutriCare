@@ -741,7 +741,7 @@ function EvolutionIntro() {
         <Text style={styles.evolutionNoteText}>
           Na sua próxima avaliação, este
           {"\n"}espaço exibirá um gráfico com sua
-          {"\n"}evolução de peso, massa livre de gordura e
+          {"\n"}evolução de peso, massa muscular e
           {"\n"}% de gordura
         </Text>
       </View>
