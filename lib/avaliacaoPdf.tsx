@@ -33,6 +33,7 @@ type SummarySnapshot = {
   bodyFatPct?: number | null;
   massaMuscularKg?: number | null;
   massaMuscularEsqueleticaKg?: number | null;
+  massaLivreGorduraKg?: number | null;
   massaAdiposaKg?: number | null;
   aguaPct?: number | null;
   imme?: number | null;
@@ -745,7 +746,7 @@ function EvolutionIntro() {
   );
 }
 
-type ChartPoint = { label: string; weight: number; muscle: number; fat: number };
+type ChartPoint = { label: string; weight: number; muscle: number; fat: number; fatFreeMass: number };
 
 function buildChartSeries(
   dados: PdfProps["dados"],
@@ -762,6 +763,10 @@ function buildChartSeries(
       weight: chartValue(point.peso),
       muscle: chartValue(point.massaMuscular),
       fat: chartValue(point.bfPct),
+      fatFreeMass:
+        Number.isFinite(Number(point.peso)) && Number.isFinite(Number(point.bfPct))
+          ? Number(point.peso) * (1 - Number(point.bfPct) / 100)
+          : Number.NaN,
     }))
     .filter(
       (point) =>
@@ -781,6 +786,11 @@ function buildChartSeries(
             weight: chartValue(fallback.pesoKg),
             muscle: chartValue(fallbackMuscle),
             fat: chartValue(fallback.bodyFatPct),
+            fatFreeMass: hasPositive(fallback.massaLivreGorduraKg)
+              ? Number(fallback.massaLivreGorduraKg)
+              : hasPositive(fallback.pesoKg) && Number.isFinite(Number(fallback.bodyFatPct))
+                ? Number(fallback.pesoKg) * (1 - Number(fallback.bodyFatPct) / 100)
+                : Number.NaN,
           },
         ]
       : [];
@@ -793,6 +803,7 @@ function buildChartSeries(
       weight: Number(current?.peso ?? dados.pesoKg),
       muscle: Number(current?.massaMuscular ?? muscleMassKg),
       fat: Number(current?.bfPct ?? dados.bfPct),
+      fatFreeMass: massaLivreGorduraPdf,
     },
   ];
 }
@@ -1089,19 +1100,25 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
   const currentWeight = Number(dados.evolucaoAtual?.peso ?? dados.pesoKg);
   const currentMuscle = Number(dados.evolucaoAtual?.massaMuscular ?? muscleMassKg);
   const currentFat = Number(dados.evolucaoAtual?.bfPct ?? dados.bfPct);
+  const currentFatFreeMass = massaLivreGorduraPdf;
   const previous = dados.previousSummary;
-  const previousMuscle = skeletalMuscleFromSummary(previous, paciente.altura_cm);
+  const previousFatFreeMass = hasPositive(previous?.massaLivreGorduraKg)
+    ? Number(previous?.massaLivreGorduraKg)
+    : hasPositive(previous?.pesoKg) && Number.isFinite(Number(previous?.bodyFatPct))
+      ? Number(previous?.pesoKg) * (1 - Number(previous?.bodyFatPct) / 100)
+      : null;
   const comparisonPoints = [
     ...chartSeries.map((point) => ({
       label: point.label,
       weight: point.weight,
       muscle: point.muscle,
       fat: point.fat,
+      fatFreeMass: point.fatFreeMass,
     })),
   ];
   const deltaWeight = previous?.pesoKg != null ? currentWeight - Number(previous.pesoKg) : null;
-  const deltaMuscle =
-    previousMuscle != null ? currentMuscle - Number(previousMuscle) : null;
+  const deltaFatFreeMass =
+    previousFatFreeMass != null ? currentFatFreeMass - previousFatFreeMass : null;
   const deltaFat = previous?.bodyFatPct != null ? currentFat - Number(previous.bodyFatPct) : null;
   const fullNutriText = nutricionista?.nome
     ? `Nutricionista: ${nutricionista.nome.trim()}`
@@ -1229,11 +1246,11 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
               color="#262d26"
             />
             <ComparisonBox
-              label="Massa muscular"
-              value={currentMuscle}
+              label={"Massa livre de\ngordura"}
+              value={currentFatFreeMass}
               unit="kg"
-              delta={deltaMuscle}
-              points={comparisonPoints.map(({ label, muscle }) => ({ label, value: muscle }))}
+              delta={deltaFatFreeMass}
+              points={comparisonPoints.map(({ label, fatFreeMass }) => ({ label, value: fatFreeMass }))}
               color="#4a7dbd"
             />
             <ComparisonBox
