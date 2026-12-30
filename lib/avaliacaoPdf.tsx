@@ -805,7 +805,7 @@ function skeletalMuscleFromSummary(
     return Number(summary?.massaMuscularEsqueleticaKg);
   }
   if (hasPositive(summary?.massaMuscularKg)) {
-    return Number(summary?.massaMuscularKg) * 0.45;
+    return Number(summary?.massaMuscularKg);
   }
   if (hasPositive(summary?.imme) && alturaCm > 0) {
     return Number(summary?.imme) * (alturaCm / 100) ** 2;
@@ -1046,10 +1046,13 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     fileToDataUri("/layouts/fundo-layout.jpg") ||
     fileToDataUri("/fundo-layout.jpg");
   const { frente } = resolveImagePair(dados, paciente.sexo);
-  const massaLivreGorduraPdf = Math.max(
-    0,
-    Number(dados.pesoKg) - Number(dados.massaGordaKg)
-  );
+  // Usa a massa livre de gordura já calculada pelo resumo compartilhado.
+  // Recalcula apenas como fallback para PDFs antigos sem esse campo válido.
+  const massaLivreGorduraInformada = Number(dados.massaMagraKg);
+  const massaLivreGorduraPdf =
+    Number.isFinite(massaLivreGorduraInformada) && massaLivreGorduraInformada > 0
+      ? massaLivreGorduraInformada
+      : Math.max(0, Number(dados.pesoKg) - Number(dados.massaGordaKg));
   const muscleFromDirect = Number(dados.massaMuscularEsqueleticaKg);
   const muscleFromImme =
     hasPositive(dados.imme) && Number(paciente.altura_cm) > 0
