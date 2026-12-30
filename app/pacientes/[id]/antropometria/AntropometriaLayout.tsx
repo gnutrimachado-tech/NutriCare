@@ -8,6 +8,7 @@ import type { AvaliacaoHistoricoSnapshot } from "@/lib/avaliacaoHistorico";
 import {
   classificarAgua,
   classificarMassaMuscular,
+  classificarMassaAdiposa,
   classificarIMG,
   classificarMassaLivreGordura,
   classificarFFMI,
@@ -1130,6 +1131,10 @@ export default function AntropometriaLayout({
     massaMuscularEsqueleticaKg !== null
       ? classificarMassaMuscular(massaMuscularEsqueleticaKg, sexoCodigo, idade)
       : null;
+  const massaAdiposaClass =
+    result.massaAdiposa !== null && result.massaAdiposa > 0
+      ? classificarMassaAdiposa(result.massaAdiposa, sexoCodigo, idade)
+      : null;
   const imgClass  = imgVal  > 0 ? classificarIMG(imgVal,  sexoCodigo, idade) : null;
   const massaLivreGorduraClass =
     result.massaMuscular !== null && result.massaMuscular > 0
@@ -1737,7 +1742,7 @@ export default function AntropometriaLayout({
             <div style={{ ...resultItemStyle, border: "1px solid #dcfce7" }}>
               <div style={resultIconGreen}>💪</div>
               <div>
-                <div style={resultTitleGreen}>Músculo esquelético</div>
+                <div style={resultTitleGreen}>Massa muscular</div>
                 <div style={resultValueStyle}>
                   {formatPt(massaMuscularEsqueleticaKg, " kg")}
                 </div>
@@ -1756,6 +1761,11 @@ export default function AntropometriaLayout({
                 <div style={resultValueStyle}>
                   {formatPt(result.massaAdiposa, " kg")}
                 </div>
+                {massaAdiposaClass ? (
+                  <div style={classifPill(massaAdiposaClass)}>
+                    {massaAdiposaClass.label}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -1766,6 +1776,11 @@ export default function AntropometriaLayout({
                 <div style={resultValueRedStyle}>
                   {formatPt(result.bodyFatPct, " %")}
                 </div>
+                {gorduraClass ? (
+                  <div style={classifPill(gorduraClass)}>
+                    {gorduraClass.label}
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
@@ -1795,6 +1810,11 @@ export default function AntropometriaLayout({
                 <div>
                   <div style={{ ...resultTitleOrange, color: metricClassColor("gordura").text }}>Índice de Massa Gorda</div>
                   <div style={resultValueStyle}>{formatPt(imgVal, " kg/m²")}</div>
+                  {imgClass ? (
+                    <div style={classifPill(imgClass)}>
+                      {imgClass.label}
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
@@ -1803,6 +1823,9 @@ export default function AntropometriaLayout({
                 <div>
                   <div style={{ ...resultTitleGreen, color: massaLivreGorduraClass.cor === "amarelo" ? "#b45309" : "#16a34a" }}>Massa Livre de Gordura</div>
                   <div style={resultValueStyle}>{formatPt(result.massaMuscular, " kg")}</div>
+                  <div style={classifPill(massaLivreGorduraClass)}>
+                    {massaLivreGorduraClass.label}
+                  </div>
                 </div>
               </div>
             </div>
