@@ -952,7 +952,8 @@ export default function AntropometriaLayout({
     const bodyFatDireto =
       percentualGorduraDireto !== null &&
       Number.isFinite(percentualGorduraDireto) &&
-      percentualGorduraDireto > 0
+      percentualGorduraDireto > 0 &&
+      percentualGorduraDireto <= 100
         ? round1(percentualGorduraDireto)
         : null;
     const massaAdiposaDiretaValida =
@@ -961,16 +962,20 @@ export default function AntropometriaLayout({
       massaAdiposaDireta > 0
         ? round1(massaAdiposaDireta)
         : null;
+    // Ao começar a preencher o protocolo, não mantém na tela o percentual
+    // antigo da Anamnese como se fosse o resultado das novas medidas.
+    const hasProtocolMeasurements =
+      requiredDobras.some((key) => dobrasNum[key] > 0) ||
+      requiredCircs.some((key) => circNum[key] > 0);
 
     if (!protocoloAtual || !canCalculate) {
-      const bodyFatPct = bodyFatDireto;
-      // Quando existe percentual de gordura, a massa adiposa deve ser
-      // sempre derivada do peso x percentual. O valor persistido antigo só
-      // serve de fallback quando não há percentual disponível.
+      const bodyFatPct = hasProtocolMeasurements ? null : bodyFatDireto;
       const massaAdiposa =
         bodyFatPct !== null && pesoKg > 0
           ? round1((pesoKg * bodyFatPct) / 100)
-          : massaAdiposaDiretaValida;
+          : !hasProtocolMeasurements
+            ? massaAdiposaDiretaValida
+            : null;
       return {
         bodyFatPct,
         density: null,
@@ -990,40 +995,44 @@ export default function AntropometriaLayout({
       dobras: dobrasNum,
       circ: circNum,
     });
-
-    const bodyFatCalculado =
-      calc.bodyFatPct !== null && Number.isFinite(calc.bodyFatPct)
-        ? Math.max(0, calc.bodyFatPct)
-        : null;
-    // Quando todas as medidas do protocolo estão preenchidas, o cálculo atual
-    // deve prevalecer sobre o percentual antigo persistido na Anamnese.
-    const bodyFatPct = bodyFatCalculado ?? bodyFatDireto;
-
-    // Mantém a fórmula única da composição corporal: peso x % de gordura.
-    // O valor direto persistido é fallback apenas quando não há percentual.
+    const calculoValido =
+      calc.density !== null &&
+      Number.isFinite(calc.density) &&
+      calc.density > 0 &&
+      calc.bodyFatPct !== null &&
+      Number.isFinite(calc.bodyFatPct) &&
+      calc.bodyFatPct >= 0 &&
+      calc.bodyFatPct <= 100;
+    const bodyFatCalculado = calculoValido ? round1(calc.bodyFatPct as number) : null;
+    // Com medidas completas, o protocolo selecionado prevalece. Se a fórmula
+    // produzir resultado inválido, não reaproveita o percentual antigo.
+    const bodyFatPct = bodyFatCalculado;
     const massaAdiposa =
       bodyFatPct !== null && pesoKg > 0
         ? round1((pesoKg * bodyFatPct) / 100)
-        : massaAdiposaDiretaValida;
-
-    const massaMuscular =
-      massaAdiposa !== null ? round1(pesoKg - massaAdiposa) : null;
+        : null;
+    const massaLivreGordura =
+      massaAdiposa !== null && pesoKg > 0
+        ? round1(Math.max(0, pesoKg - massaAdiposa))
+        : null;
 
     return {
-      bodyFatPct: bodyFatPct !== null ? round1(bodyFatPct) : null,
-      density: calc.density !== null ? round1(calc.density) : null,
+      bodyFatPct,
+      density: calculoValido ? round1(calc.density as number) : null,
       massaAdiposa,
-      massaLivreGordura: massaMuscular,
-      formulaLabel: calc.formulaLabel,
+      massaLivreGordura,
+      formulaLabel: protocoloAtual.label,
     };
   }, [
     protocoloAtual,
     canCalculate,
+    requiredDobras,
+    requiredCircs,
+    dobrasNum,
+    circNum,
     idade,
     pesoKg,
     alturaCm,
-    dobrasNum,
-    circNum,
     percentualGorduraDireto,
     massaAdiposaDireta,
   ]);
