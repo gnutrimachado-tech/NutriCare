@@ -16,6 +16,7 @@ import {
   calcularIMME,
   calcularIMG,
   calcularFFMI,
+  FRACAO_MUSCULO_ESQUELETICO,
   type Sexo as SexoBC,
 } from "@/lib/bodyComposition";
 
@@ -995,7 +996,9 @@ export default function AntropometriaLayout({
       calc.bodyFatPct !== null && Number.isFinite(calc.bodyFatPct)
         ? Math.max(0, calc.bodyFatPct)
         : null;
-    const bodyFatPct = bodyFatDireto ?? bodyFatCalculado;
+    // Quando todas as medidas do protocolo estão preenchidas, o cálculo atual
+    // deve prevalecer sobre o percentual antigo persistido na Anamnese.
+    const bodyFatPct = bodyFatCalculado ?? bodyFatDireto;
 
     // Mantém a fórmula única da composição corporal: peso x % de gordura.
     // O valor direto persistido é fallback apenas quando não há percentual.
@@ -1033,14 +1036,13 @@ export default function AntropometriaLayout({
   // Exibe apenas o % de água do corpo (TBW / peso × 100).
   // ==============================
   const aguaCorporalPct = useMemo(() => {
-    if (
-      aguaCorporalDireta !== null &&
-      Number.isFinite(aguaCorporalDireta) &&
-      aguaCorporalDireta > 0
-    ) {
-      return round1(aguaCorporalDireta);
+    // Recalcula pela fórmula de Watson sempre que peso e altura atuais existem;
+    // o valor persistido é usado somente como fallback sem dados suficientes.
+    if (!(pesoKg > 0) || !(alturaCm > 0)) {
+      return aguaCorporalDireta !== null && Number.isFinite(aguaCorporalDireta) && aguaCorporalDireta > 0
+        ? round1(aguaCorporalDireta)
+        : null;
     }
-    if (!(pesoKg > 0) || !(alturaCm > 0)) return null;
     const tbw =
       sexoPaciente === "Masculino"
         ? 2.447 - 0.09156 * idade + 0.1074 * alturaCm + 0.3362 * pesoKg
@@ -1068,7 +1070,7 @@ export default function AntropometriaLayout({
         return;
       }
       sincronizarAntropometria(pacienteId, {
-        massa_muscular: massaMuscularEsqueleticaDireta,
+        massa_muscular: massaMuscularEsqueleticaKg,
         percentual_gordura: result.bodyFatPct,
         massa_adiposa: result.massaAdiposa,
         agua_corporal: aguaCorporalPct,
@@ -1111,12 +1113,17 @@ export default function AntropometriaLayout({
 
   // =================== Composição corporal / IMG / FFMI / % de água ===================
   const sexoCodigo: SexoBC = sexoPaciente === "Feminino" ? "F" : "M";
+  // Estimativa consistente com o fallback já utilizado no PDF:
+  // 45% da massa livre de gordura. Só substitui o valor antigo quando o
+  // protocolo atual foi completamente preenchido e calculado.
   const massaMuscularEsqueleticaKg =
-    massaMuscularEsqueleticaDireta !== null &&
-    Number.isFinite(massaMuscularEsqueleticaDireta) &&
-    massaMuscularEsqueleticaDireta > 0
-      ? round1(massaMuscularEsqueleticaDireta)
-      : null;
+    canCalculate && result.massaLivreGordura !== null
+      ? round1(result.massaLivreGordura * FRACAO_MUSCULO_ESQUELETICO)
+      : massaMuscularEsqueleticaDireta !== null &&
+          Number.isFinite(massaMuscularEsqueleticaDireta) &&
+          massaMuscularEsqueleticaDireta > 0
+        ? round1(massaMuscularEsqueleticaDireta)
+        : null;
   const immeVal =
     massaMuscularEsqueleticaKg !== null && alturaCm > 0
       ? calcularIMME(massaMuscularEsqueleticaKg, alturaCm)
