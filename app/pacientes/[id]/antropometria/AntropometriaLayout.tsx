@@ -1829,7 +1829,18 @@ export default function AntropometriaLayout({
                 <div style={{ ...vo2ResultValueStyle, color: "#2563eb", fontSize: 32 }}>
                   {formatPt(aguaCorporalPct, " %")}
                 </div>
-                <div style={{ ...compareHintStyle, marginTop: 8 }}>
+                <div
+                  style={{
+                    ...compareHintStyle,
+                    marginTop: 8,
+                    display: "inline-block",
+                    padding: "4px 9px",
+                    borderRadius: 999,
+                    fontWeight: 700,
+                    background: aguaClass?.cor === "verde" ? "#dcfce7" : aguaClass?.cor === "amarelo" ? "#fef3c7" : "#f3f4f6",
+                    color: aguaClass?.cor === "verde" ? "#15803d" : aguaClass?.cor === "amarelo" ? "#b45309" : "#6b7280",
+                  }}
+                >
                   {aguaClass ? `Resultado: ${aguaClass.label}` : "Resultado indisponível"}
                 </div>
               </div>
