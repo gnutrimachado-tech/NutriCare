@@ -512,8 +512,9 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 6,
-    paddingHorizontal: 7,
+    paddingHorizontal: 5,
     marginHorizontal: -4,
     borderRadius: 5,
     backgroundColor: "#e8f2e4",
@@ -521,11 +522,14 @@ const styles = StyleSheet.create({
   evolutionNoteIcon: {
     width: 16,
     height: 16,
-    marginRight: 4,
+    marginRight: 5,
+    flexShrink: 0,
   },
   evolutionNoteText: {
-    flexGrow: 1,
-    fontSize: 7.2,
+    width: 112,
+    flexGrow: 0,
+    flexShrink: 1,
+    fontSize: 6.7,
     fontWeight: 700,
     lineHeight: 1.2,
     color: "#435a3e",
@@ -1126,7 +1130,7 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
             classification={dados.classificacaoMassaMuscular}
           />
           <CompositionRow
-            label="Índice de Massa Muscular Esquelética"
+            label={"Índice de Massa Muscular\nEsquelética"}
             reference={dados.classificacaoImme?.referencia}
             result={`${toFixedPt(dados.imme, 2)} kg/m²`}
             classification={dados.classificacaoImme}
