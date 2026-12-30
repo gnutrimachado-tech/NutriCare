@@ -1113,7 +1113,7 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
             classification={dados.classificacaoAgua}
           />
           <CompositionRow
-            label="Massa muscular (estimada)"
+            label="Massa muscular"
             reference={dados.classificacaoMassaMuscular?.referencia}
             result={`${toFixedPt(muscleMassKg)} kg`}
             classification={dados.classificacaoMassaMuscular}
@@ -1135,12 +1135,6 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
             reference={dados.classificacaoMassaAdiposa?.referencia}
             result={`${toFixedPt(dados.massaGordaKg)} kg`}
             classification={dados.classificacaoMassaAdiposa}
-          />
-          <CompositionRow
-            label="Índice de massa gorda"
-            reference={dados.classificacaoImg?.referencia}
-            result={`${toFixedPt(dados.img, 2)} kg/m²`}
-            classification={dados.classificacaoImg}
           />
           <CompositionRow
             label="% de gordura"
