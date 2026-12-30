@@ -741,7 +741,7 @@ function EvolutionIntro() {
         <Text style={styles.evolutionNoteText}>
           Na sua próxima avaliação, este
           {"\n"}espaço exibirá um gráfico com sua
-          {"\n"}evolução de peso, massa muscular e
+          {"\n"}evolução de peso, massa livre de gordura e
           {"\n"}% de gordura
         </Text>
       </View>
@@ -807,7 +807,14 @@ function buildChartSeries(
       weight: Number(current?.peso ?? dados.pesoKg),
       muscle: Number(current?.massaMuscular ?? muscleMassKg),
       fat: Number(current?.bfPct ?? dados.bfPct),
-      fatFreeMass: massaLivreGorduraPdf,
+      fatFreeMass:
+        Number(current?.peso ?? dados.pesoKg) > 0 &&
+        Number.isFinite(Number(current?.bfPct ?? dados.bfPct)) &&
+        Number(current?.bfPct ?? dados.bfPct) >= 0 &&
+        Number(current?.bfPct ?? dados.bfPct) <= 100
+          ? Number(current?.peso ?? dados.pesoKg) *
+            (1 - Number(current?.bfPct ?? dados.bfPct) / 100)
+          : Number.NaN,
     },
   ];
 }
