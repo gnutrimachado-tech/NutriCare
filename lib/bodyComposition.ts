@@ -149,7 +149,11 @@ const round = (v: number, d = 2) => {
 
 function pegarFaixa<S extends "M" | "F">(sexo: S, idade: number, tabela: any) {
   const t = tabela[sexo];
-  return t.find((f: any) => idade >= f.idadeMin && idade <= f.idadeMax) ?? t[t.length - 1];
+  const encontrada = t.find((f: any) => idade >= f.idadeMin && idade <= f.idadeMax);
+  // Idades abaixo da primeira faixa usam a menor faixa cadastrada, nunca
+  // a última (que é destinada aos idosos). Acima da tabela, mantém a última.
+  if (encontrada) return encontrada;
+  return idade < t[0].idadeMin ? t[0] : t[t.length - 1];
 }
 
 function classificarTrinca(kind: "baixo-bom-alto" | "baixo-bom-excesso", value: number, limite: number, bom: number): Classificacao {
