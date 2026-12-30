@@ -146,17 +146,17 @@ export async function POST(req: NextRequest) {
     const anteriorPonto = anterior
       ? evolucaoPontoDeRegistro(anterior, fmtData, Number(body.alturaCm) || 0)
       : null;
-    // "Antes" das tabelas de Dobras/Circunferências = SEMPRE a 1ª avaliação
-    // (a de data MAIS ANTIGA). A variação dos cards (resumo N vs N-1)
-    // continua usando a avaliação imediatamente anterior.
-    const primeiraSnap = primeira ? extrairSnapshotDeEvolucao(primeira) : null;
+    // "Antes" das tabelas de Dobras/Circunferências recebe os valores da
+    // avaliação imediatamente anterior. Na primeira avaliação, não há valores
+    // anteriores e as medidas informadas aparecem somente na coluna "Atual".
+    const anteriorMedidasSnap = anterior ? extrairSnapshotDeEvolucao(anterior) : null;
     // Com ponte de chaves: biceps_direito/esquerdo (salvos pelo front) entram
     // nas linhas braco_direito/esquerdo do PDF — sem mexer no layout.
-    const previousDobras = primeiraSnap
-      ? mapaSnapshotParaNumerosComPonte(primeiraSnap.dobras)
+    const previousDobras = anteriorMedidasSnap
+      ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.dobras)
       : body.previousDobras || {};
-    const previousCircunferencias = primeiraSnap
-      ? mapaSnapshotParaNumerosComPonte(primeiraSnap.circunferencias)
+    const previousCircunferencias = anteriorMedidasSnap
+      ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.circunferencias)
       : body.previousCircunferencias || {};
     const dataAvaliacaoInicial =
       primeiraSnap?.dataAvaliacao ||
