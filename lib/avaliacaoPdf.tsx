@@ -765,6 +765,7 @@ function buildChartSeries(
       muscle: chartValue(point.massaMuscular),
       fat: chartValue(point.bfPct),
       fatFreeMass:
+        point.peso != null && point.bfPct != null &&
         Number.isFinite(Number(point.peso)) && Number.isFinite(Number(point.bfPct))
           ? Number(point.peso) * (1 - Number(point.bfPct) / 100)
           : Number.NaN,
@@ -1101,7 +1102,8 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
   const currentWeight = Number(dados.evolucaoAtual?.peso ?? dados.pesoKg);
   const currentMuscle = Number(dados.evolucaoAtual?.massaMuscular ?? muscleMassKg);
   const currentFat = Number(dados.evolucaoAtual?.bfPct ?? dados.bfPct);
-  const currentFatFreeMass = massaLivreGorduraPdf;
+  const currentFatFreeMass =
+    currentWeight * (1 - currentFat / 100);
   const previous = dados.previousSummary;
   const previousFatFreeMass = hasPositive(previous?.massaLivreGorduraKg)
     ? Number(previous?.massaLivreGorduraKg)
