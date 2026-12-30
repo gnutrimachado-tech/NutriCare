@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   headerRule: {
     position: "absolute",
-    top: 89,
+    top: 86,
     left: PAGE_MARGIN_X,
     width: CONTENT_WIDTH,
     height: 0.8,
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   },
   title: {
     position: "absolute",
-    top: 98,
+    top: 95,
     left: 0,
     width: PAGE_WIDTH,
     textAlign: "center",
@@ -1004,13 +1004,8 @@ function ComparisonBox({
   color: string;
 }) {
   const valid = points.filter((point) => Number.isFinite(point.value));
-  const isGoodChange = label === "Massa muscular" ? Number(delta) > 0 : Number(delta) < 0;
-  const deltaColor =
-    delta === null ? "#7b8178" : delta === 0 || isGoodChange ? "#34723a" : "#b63e35";
-  const deltaLabel =
-    delta === null
-      ? "—"
-      : `${delta > 0 ? "+" : ""}${toFixedPt(delta)} ${unit}`;
+  const deltaColor = "#7b8178";
+  const deltaLabel = "—";
 
   return (
     <View style={styles.comparisonBox}>
@@ -1118,6 +1113,12 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
             reference={dados.classificacaoMassaMuscular?.referencia}
             result={`${toFixedPt(muscleMassKg)} kg`}
             classification={dados.classificacaoMassaMuscular}
+          />
+          <CompositionRow
+            label="Índice de Massa Muscular Esquelética"
+            reference={dados.classificacaoImme?.referencia}
+            result={`${toFixedPt(dados.imme, 2)} kg/m²`}
+            classification={dados.classificacaoImme}
           />
           <CompositionRow
             label="Massa livre de gordura"
