@@ -173,11 +173,14 @@ export async function POST(req: NextRequest) {
     const anteriorMedidasSnap = anteriorMedidas ? extrairSnapshotDeEvolucao(anteriorMedidas) : null;
     // Com ponte de chaves: biceps_direito/esquerdo (salvos pelo front) entram
     // nas linhas braco_direito/esquerdo do PDF — sem mexer no layout.
-    const previousDobras = anteriorMedidasSnap
-      ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.dobras)
+    // As medidas "Antes" vêm da avaliação selecionada no front-end.
+    // Sem comparação ativa, não exibe dados anteriores; isso evita repetir
+    // automaticamente a medida atual como se fosse uma avaliação anterior.
+    const previousDobras = body.compareResults
+      ? mapaSnapshotParaNumerosComPonte(body.previousDobras || {})
       : {};
-    const previousCircunferencias = anteriorMedidasSnap
-      ? mapaSnapshotParaNumerosComPonte(anteriorMedidasSnap.circunferencias)
+    const previousCircunferencias = body.compareResults
+      ? mapaSnapshotParaNumerosComPonte(body.previousCircunferencias || {})
       : {};
     const dataAvaliacaoInicial =
       primeiraSnap?.dataAvaliacao ||
