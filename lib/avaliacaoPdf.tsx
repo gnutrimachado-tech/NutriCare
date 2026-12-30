@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   },
   signature: {
     position: "absolute",
-    top: PAGE_HEIGHT - 56 - 30,
+    top: PAGE_HEIGHT - 56 - 27,
     left: PAGE_MARGIN_X,
     fontSize: 17,
     fontWeight: 700,
@@ -676,9 +676,11 @@ function MeasurementCard({
   title: string;
   rows: Array<{ key: string; label: string; anteriorTxt: string; atualTxt: string }>;
 }) {
-  const temAvaliacaoAnterior = rows.some((row) => row.anteriorTxt !== "—");
-  const labelWidth = temAvaliacaoAnterior ? "52%" : "76%";
-  const valueWidth = temAvaliacaoAnterior ? "24%" : "24%";
+  // Mantém as colunas Antes e Atual sempre visíveis; quando não há
+  // avaliação anterior, os valores anteriores permanecem como traços.
+  const temAvaliacaoAnterior = true;
+  const labelWidth = "52%";
+  const valueWidth = "24%";
   return (
     <>
       <Text style={styles.cardTitle}>{title}</Text>
