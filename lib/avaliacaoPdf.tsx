@@ -393,19 +393,22 @@ const styles = StyleSheet.create({
   compositionLabel: {
     width: "42%",
     paddingRight: 3,
-    fontSize: 7.8,
+    fontSize: 8.3,
+    fontWeight: 700,
     color: "#252925",
   },
   compositionReference: {
     width: "21%",
     paddingRight: 2,
-    fontSize: 7.4,
+    fontSize: 7.9,
+    fontWeight: 700,
     color: "#4b5149",
   },
   compositionResult: {
     width: "20%",
     paddingRight: 2,
-    fontSize: 7.9,
+    fontSize: 8.4,
+    fontWeight: 700,
     color: "#242824",
   },
   compositionEval: {
@@ -473,12 +476,14 @@ const styles = StyleSheet.create({
   measurementLabel: {
     width: "52%",
     paddingRight: 2,
-    fontSize: 7.7,
+    fontSize: 8.2,
+    fontWeight: 700,
     color: "#252925",
   },
   measurementValue: {
     width: "24%",
-    fontSize: 7.4,
+    fontSize: 7.9,
+    fontWeight: 700,
     color: "#252925",
     textAlign: "center",
   },
@@ -497,7 +502,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   evolutionIntroText: {
-    fontSize: 8.7,
+    fontSize: 9.2,
+    fontWeight: 700,
     lineHeight: 1.2,
     color: "#3d403c",
     textAlign: "center",
@@ -519,7 +525,8 @@ const styles = StyleSheet.create({
   },
   evolutionNoteText: {
     flexGrow: 1,
-    fontSize: 6.7,
+    fontSize: 7.2,
+    fontWeight: 700,
     lineHeight: 1.2,
     color: "#435a3e",
     textAlign: "center",
