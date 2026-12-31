@@ -580,7 +580,6 @@ function drawHeader(doc: LayoutDoc, page: PDFPage, options: BasePageOptions) {
 }
 
 function drawFooter(doc: LayoutDoc, page: PDFPage) {
-  const footerY = 56;
   // Posições e tamanhos alinhados ao rodapé do PDF de avaliação física.
   const nomeBase = (doc.nutricionistaNome || "").trim();
   const crnRodape = (doc.nutricionistaCrn || CRN_LABEL).trim();
