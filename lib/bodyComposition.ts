@@ -212,9 +212,17 @@ export function classificarMassaLivreGordura(
   idade: number,
 ): Classificacao {
   const f = pegarFaixa(sexo, idade, MASSA_LIVRE_GORDURA_TABLE);
-  return massaLivreGorduraKg >= f.minimo
-    ? { status: "OTIMO", cor: "verde", label: "Ótimo" }
-    : { status: "ATENCAO", cor: "amarelo", label: "Atenção" };
+  // Mantém o mínimo de referência existente como limite de Ótimo.
+  // Entre 95% desse mínimo e o mínimo, classifica como Bom (verde).
+  // Abaixo de 95%, classifica como Atenção (amarelo).
+  const limiteBom = f.minimo * 0.95;
+  if (massaLivreGorduraKg >= f.minimo) {
+    return { status: "OTIMO", cor: "verde", label: "Ótimo" };
+  }
+  if (massaLivreGorduraKg >= limiteBom) {
+    return { status: "BOM", cor: "verde", label: "Bom" };
+  }
+  return { status: "ATENCAO", cor: "amarelo", label: "Atenção" };
 }
 
 export function classificarMassaAdiposa(
