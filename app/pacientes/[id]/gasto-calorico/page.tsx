@@ -60,7 +60,14 @@ export default async function GastoCaloricoPage({ params }: Props) {
 
   const pesoKg = Number(anamnese?.peso ?? 0);
   const alturaCm = Number(anamnese?.altura ?? 0);
-  const percentualGordura = Number(anamnese?.percentual_gordura ?? 0);
+  const percentualGorduraAnamnese = Number(anamnese?.percentual_gordura ?? 0);
+  const percentualGorduraEvolucao = Number(evolucao?.percentual_gordura ?? 0);
+  // Prioriza a Anamnese; quando não houver percentual válido nela,
+  // utiliza a avaliação antropométrica corporal mais recente.
+  const percentualGordura =
+    percentualGorduraAnamnese > 0
+      ? percentualGorduraAnamnese
+      : percentualGorduraEvolucao;
 
   const massaMuscularAnamnese = anamnese?.massa_muscular ? Number(anamnese.massa_muscular) : null;
   const massaMuscularAntropometria = evolucao?.massa_muscular ? Number(evolucao.massa_muscular) : null;
