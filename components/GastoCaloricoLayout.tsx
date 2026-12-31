@@ -671,7 +671,7 @@ export default function GastoCaloricoLayout({
                   type="text"
                   inputMode="numeric"
                   value={massaMagra ?? ""}
-                  placeholder="Informe o percentual de gordura"
+                  placeholder=""
                   onChange={(e) => {
                     const v = e.target.value.replace(/[^\d.,]/g, '');
                     setMassaMagra(
