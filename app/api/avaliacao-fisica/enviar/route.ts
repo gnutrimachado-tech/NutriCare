@@ -65,7 +65,7 @@ function fmtData(d: Date | string | null | undefined) {
   // String "YYYY-MM-DD": formata direto, sem conversão de fuso (evita o dia
   // "voltar" em fusos negativos).
   if (typeof d === "string") {
-    const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const m = d.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
     if (m) return `${m[3]}/${m[2]}/${m[1]}`;
   }
   const date = new Date(d);
@@ -296,7 +296,7 @@ export async function POST(req: NextRequest) {
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
       req.headers.get("origin") ||
       "http://localhost:3000";
-    const baseUrl = String(rawBase).replace(/\/+$/, "");
+    const baseUrl = String(rawBase).replace(/\\/+$/, "");
     const logoUrl = `${baseUrl}/logo-nutricare.png`;
 
     const html = `
@@ -323,10 +323,10 @@ export async function POST(req: NextRequest) {
       <div style="font-size:15px;font-weight:700;color:#166534;margin-bottom:8px;">Resumo principal</div>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.8;color:#166534;">
         <li>Peso: <strong>${resumo.pesoKg.toFixed(1).replace(".", ",")} kg</strong></li>
-        <li>Massa muscular: <strong>${resumo.massaMuscularEsqueleticaKg.toFixed(1).replace(".", ",")} kg</strong> (${esc(resumo.classificacoes.massaMuscular.label)}; ref. ${esc(referencias.massaMuscular)})</li>
-        <li>Massa livre de gordura: <strong>${resumo.massaMagraKg.toFixed(1).replace(".", ",")} kg</strong> (ref. ${esc(referencias.massaLivreGordura)})</li>
-        <li>Percentual de gordura: <strong>${resumo.bfPct.toFixed(1).replace(".", ",")}%</strong> (${esc(resumo.classificacoes.gordura.label)}; ref. ${esc(referencias.gordura)})</li>
-        <li>Água corporal: <strong>${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1).replace(".", ",") + "%" : "—"}</strong> (${esc(resumo.classificacoes.agua?.label || "—")}; ref. ${esc(referencias.agua)})</li>
+        <li>Massa muscular: <strong>${resumo.massaMuscularEsqueleticaKg.toFixed(1).replace(".", ",")} kg</strong></li>
+        <li>Massa livre de gordura: <strong>${resumo.massaMagraKg.toFixed(1).replace(".", ",")} kg</strong></li>
+        <li>Percentual de gordura: <strong>${resumo.bfPct.toFixed(1).replace(".", ",")}%</strong></li>
+        <li>Água corporal: <strong>${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1).replace(".", ",") + "%" : "—"}</strong></li>
       </ul>
     </div>
 
@@ -343,12 +343,12 @@ export async function POST(req: NextRequest) {
       subject: `Sua Avaliação Física — ${paciente.nome}`,
       html,
       text:
-        `Olá ${paciente.nome}, segue em anexo sua Avaliação Física.\n\n` +
-        `Peso: ${resumo.pesoKg.toFixed(1)} kg\n` +
-        `Músculo esquelético (estimado): ${resumo.massaMuscularEsqueleticaKg.toFixed(1)} kg\n` +
-        `Massa livre de gordura: ${resumo.massaMagraKg.toFixed(1)} kg\n` +
-        `% de Gordura: ${resumo.bfPct.toFixed(1)}%\n` +
-        `Água corporal: ${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1) + "%" : "—"}\n`,
+        `Olá ${paciente.nome}, segue em anexo sua Avaliação Física.\\n\\n` +
+        `Peso: ${resumo.pesoKg.toFixed(1)} kg\\n` +
+        `Músculo esquelético (estimado): ${resumo.massaMuscularEsqueleticaKg.toFixed(1)} kg\\n` +
+        `Massa livre de gordura: ${resumo.massaMagraKg.toFixed(1)} kg\\n` +
+        `% de Gordura: ${resumo.bfPct.toFixed(1)}%\\n` +
+        `Água corporal: ${resumo.pctAgua > 0 ? resumo.pctAgua.toFixed(1) + "%" : "—"}\\n`,
       attachments: [{ name: `avaliacao-${slug}.pdf`, content: bufferToBase64(buffer) }],
       replyTo: nutricionista.email
         ? { email: nutricionista.email, name: nutricionista.nome }
@@ -372,7 +372,7 @@ function slugify(s: string) {
   return s
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\\u0300-\\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
