@@ -826,7 +826,7 @@ function skeletalMuscleFromSummary(
     return Number(summary?.massaMuscularEsqueleticaKg);
   }
   if (hasPositive(summary?.massaMuscularKg)) {
-    return Number(summary?.massaMuscularKg) * 0.45;
+    return Number(summary?.massaMuscularKg);
   }
   if (hasPositive(summary?.imme) && alturaCm > 0) {
     return Number(summary?.imme) * (alturaCm / 100) ** 2;
@@ -1107,14 +1107,8 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
   const currentWeight = Number(dados.evolucaoAtual?.peso ?? dados.pesoKg);
   const currentMuscle = Number(dados.evolucaoAtual?.massaMuscular ?? muscleMassKg);
   const currentFat = Number(dados.evolucaoAtual?.bfPct ?? dados.bfPct);
-  const currentFatFreeMass =
-    currentWeight * (1 - currentFat / 100);
   const previous = dados.previousSummary;
-  const previousFatFreeMass = hasPositive(previous?.massaLivreGorduraKg)
-    ? Number(previous?.massaLivreGorduraKg)
-    : hasPositive(previous?.pesoKg) && Number.isFinite(Number(previous?.bodyFatPct))
-      ? Number(previous?.pesoKg) * (1 - Number(previous?.bodyFatPct) / 100)
-      : null;
+  const previousMuscle = skeletalMuscleFromSummary(previous, paciente.altura_cm);
   const comparisonPoints = [
     ...chartSeries.map((point) => ({
       label: point.label,
@@ -1125,8 +1119,8 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     })),
   ];
   const deltaWeight = previous?.pesoKg != null ? currentWeight - Number(previous.pesoKg) : null;
-  const deltaFatFreeMass =
-    previousFatFreeMass != null ? currentFatFreeMass - previousFatFreeMass : null;
+  const deltaMuscle =
+    previousMuscle !== null ? currentMuscle - previousMuscle : null;
   const deltaFat = previous?.bodyFatPct != null ? currentFat - Number(previous.bodyFatPct) : null;
   const fullNutriText = nutricionista?.nome
     ? `Nutricionista: ${nutricionista.nome.trim()}`
@@ -1254,11 +1248,11 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
               color="#262d26"
             />
             <ComparisonBox
-              label={"Massa livre de\ngordura"}
-              value={currentFatFreeMass}
+              label="Massa muscular"
+              value={currentMuscle}
               unit="kg"
-              delta={deltaFatFreeMass}
-              points={comparisonPoints.map(({ label, fatFreeMass }) => ({ label, value: fatFreeMass }))}
+              delta={deltaMuscle}
+              points={comparisonPoints.map(({ label, muscle }) => ({ label, value: muscle }))}
               color="#4a7dbd"
             />
             <ComparisonBox
