@@ -1119,8 +1119,18 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     })),
   ];
   const deltaWeight = previous?.pesoKg != null ? currentWeight - Number(previous.pesoKg) : null;
-  const deltaMuscle =
-    previousMuscle !== null ? currentMuscle - previousMuscle : null;
+  const currentFatFreeMass = Math.max(
+    0,
+    currentWeight * (1 - currentFat / 100)
+  );
+  const previousFatFreeMass =
+    hasPositive(previous?.massaLivreGorduraKg)
+      ? Number(previous?.massaLivreGorduraKg)
+      : previous?.pesoKg != null && previous?.bodyFatPct != null
+        ? Math.max(0, Number(previous.pesoKg) * (1 - Number(previous.bodyFatPct) / 100))
+        : null;
+  const deltaFatFreeMass =
+    previousFatFreeMass !== null ? currentFatFreeMass - previousFatFreeMass : null;
   const deltaFat = previous?.bodyFatPct != null ? currentFat - Number(previous.bodyFatPct) : null;
   const fullNutriText = nutricionista?.nome
     ? `Nutricionista: ${nutricionista.nome.trim()}`
@@ -1248,11 +1258,11 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
               color="#262d26"
             />
             <ComparisonBox
-              label="Massa muscular"
-              value={currentMuscle}
+              label="Massa livre de gordura"
+              value={currentFatFreeMass}
               unit="kg"
-              delta={deltaMuscle}
-              points={comparisonPoints.map(({ label, muscle }) => ({ label, value: muscle }))}
+              delta={deltaFatFreeMass}
+              points={comparisonPoints.map(({ label, fatFreeMass }) => ({ label, value: fatFreeMass }))}
               color="#4a7dbd"
             />
             <ComparisonBox

@@ -340,13 +340,18 @@ export default function GastoCaloricoLayout({
   const sexo = sexoPaciente === "Masculino" ? "M" : "F";
   const massaMagraCalc = pesoKg - (pesoKg * percentualGordura) / 100;
 
-  // Auto-populate massa muscular: use first available value from anamnese or antropometria
-  const autoMassaMuscular = massaMuscularAnamnese ?? massaMuscularAntropometria ?? null;
-  const [massaMuscularEditada, setMassaMuscularEditada] = useState<number | null>(autoMassaMuscular);
-
+  // Massa livre de gordura: peso corporal menos massa adiposa estimada
+  // pelo percentual de gordura. É este valor que os protocolos de TMB
+  // que exigem massa magra devem receber.
   const [massaMagra, setMassaMagra] = useState<number | null>(
     percentualGordura > 0 ? Math.round(massaMagraCalc * 10) / 10 : null
   );
+
+  useEffect(() => {
+    setMassaMagra(
+      percentualGordura > 0 ? Math.round(massaMagraCalc * 10) / 10 : null
+    );
+  }, [pesoKg, percentualGordura]);
   const [protocolo, setProtocolo] = useState("harris1984");
   const [useFA, setUseFA] = useState(false);
   const [useTreino, setUseTreino] = useState(false);
@@ -660,18 +665,19 @@ export default function GastoCaloricoLayout({
               </div>
               <div>
                 <label style={labelStyle}>
-                  Massa Muscular (kg)
+                  Massa Livre de Gordura (kg)
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={massaMuscularEditada ?? ""}
-                  placeholder="Auto"
+                  value={massaMagra ?? ""}
+                  placeholder="Informe o percentual de gordura"
                   onChange={(e) => {
                     const v = e.target.value.replace(/[^\d.,]/g, '');
-                    setMassaMuscularEditada(
+                    setMassaMagra(
                       v ? Number(v.replace(',', '.')) : null
                     );
+                    setManualCalorie(null);
                   }}
                   style={inputStyle}
                 />
