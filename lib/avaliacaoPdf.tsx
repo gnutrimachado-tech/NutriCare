@@ -1076,17 +1076,14 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
     hasPositive(dados.imme) && Number(paciente.altura_cm) > 0
       ? Number(dados.imme) * (Number(paciente.altura_cm) / 100) ** 2
       : 0;
-  // Nunca reutiliza massa livre de gordura como massa muscular.
-  // Se o campo legado vier igual à massa livre de gordura, tenta o valor
-  // reconstruído pelo IMME; se também coincidir, deixa o músculo sem valor.
-  const muscleMassKg =
-    hasPositive(muscleFromDirect) &&
-    Math.abs(muscleFromDirect - massaLivreGorduraPdf) > 0.2
-      ? muscleFromDirect
-      : hasPositive(muscleFromImme) &&
-          Math.abs(muscleFromImme - massaLivreGorduraPdf) > 0.2
-        ? muscleFromImme
-        : 0;
+  // Preserva o valor de massa muscular esquelética calculado e enviado
+  // pela Anamnese. Não o compara com massa livre de gordura: são medidas
+  // independentes e a proximidade entre elas não invalida o dado muscular.
+  const muscleMassKg = hasPositive(muscleFromDirect)
+    ? muscleFromDirect
+    : hasPositive(muscleFromImme)
+      ? muscleFromImme
+      : 0;
   const immePdf =
     hasPositive(muscleMassKg) && Number(paciente.altura_cm) > 0
       ? muscleMassKg / (Number(paciente.altura_cm) / 100) ** 2
