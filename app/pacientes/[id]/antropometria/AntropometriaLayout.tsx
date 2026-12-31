@@ -1121,18 +1121,13 @@ export default function AntropometriaLayout({
 
   // =================== Composição corporal / IMG / FFMI / % de água ===================
   const sexoCodigo: SexoBC = sexoPaciente === "Feminino" ? "F" : "M";
-  // Massa muscular esquelética é um parâmetro próprio: não é calculada
-  // como fração da massa livre de gordura. Usa somente o valor muscular
-  // informado na Anamnese; sem esse dado, mantém vazio em vez de inventar
-  // uma estimativa que possa ser confundida com medição.
+  // Mantém o cálculo/valor de massa muscular esquelética já existente
+  // e persistido na Anamnese. Não o compara com massa livre de gordura,
+  // pois são parâmetros independentes e podem ter valores próximos.
   const massaMuscularEsqueleticaKg =
     massaMuscularEsqueleticaDireta !== null &&
     Number.isFinite(massaMuscularEsqueleticaDireta) &&
-    massaMuscularEsqueleticaDireta > 0 &&
-    // Um valor idêntico à massa livre de gordura indica o dado legado
-    // que foi confundido com massa muscular; não reutiliza esse valor.
-    (result.massaLivreGordura === null ||
-      Math.abs(massaMuscularEsqueleticaDireta - result.massaLivreGordura) > 0.2)
+    massaMuscularEsqueleticaDireta > 0
       ? round1(massaMuscularEsqueleticaDireta)
       : null;
   const immeVal =
