@@ -9,7 +9,7 @@ type Props = {
   idade: number;
   pesoKg: number;
   alturaCm: number;
-  percentualGordura: number;
+  massaLivreGorduraKg: number | null;
   nomePaciente?: string;
   massaMuscularAnamnese?: number | null;
   massaMuscularAntropometria?: number | null;
@@ -332,26 +332,27 @@ export default function GastoCaloricoLayout({
   idade,
   pesoKg,
   alturaCm,
-  percentualGordura,
+  massaLivreGorduraKg,
   nomePaciente,
   massaMuscularAnamnese,
   massaMuscularAntropometria,
 }: Props) {
   const sexo = sexoPaciente === "Masculino" ? "M" : "F";
-  const massaMagraCalc = pesoKg - (pesoKg * percentualGordura) / 100;
-
-  // Massa livre de gordura: peso corporal menos massa adiposa estimada
-  // pelo percentual de gordura. É este valor que os protocolos de TMB
-  // que exigem massa magra devem receber.
+  // Recebe da Anamnese a massa livre de gordura já consolidada:
+  // peso corporal menos massa adiposa registrada pela Antropometria.
   const [massaMagra, setMassaMagra] = useState<number | null>(
-    percentualGordura > 0 ? Math.round(massaMagraCalc * 10) / 10 : null
+    massaLivreGorduraKg !== null && Number.isFinite(massaLivreGorduraKg) && massaLivreGorduraKg > 0
+      ? Math.round(massaLivreGorduraKg * 10) / 10
+      : null
   );
 
   useEffect(() => {
     setMassaMagra(
-      percentualGordura > 0 ? Math.round(massaMagraCalc * 10) / 10 : null
+      massaLivreGorduraKg !== null && Number.isFinite(massaLivreGorduraKg) && massaLivreGorduraKg > 0
+        ? Math.round(massaLivreGorduraKg * 10) / 10
+        : null
     );
-  }, [pesoKg, percentualGordura]);
+  }, [massaLivreGorduraKg]);
   const [protocolo, setProtocolo] = useState("harris1984");
   const [useFA, setUseFA] = useState(false);
   const [useTreino, setUseTreino] = useState(false);
