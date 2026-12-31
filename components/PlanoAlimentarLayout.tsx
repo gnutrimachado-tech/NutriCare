@@ -501,6 +501,21 @@ export default function PlanoAlimentarLayout({
     return () => { cancelled = true }
   }, [])
 
+  // Recalcula a crepioca já presente em planos salvos para aplicar o peso corrigido de 115 g por unidade.
+  useEffect(() => {
+    if (!mealsHydrated || customFoods.length === 0) return
+    const crepioca = foodCatalog.find((food) => normalizeFoodName(food.n) === normalizeFoodName('Crepioca - (tapioca 65g) (1 und ovo)'))
+    if (!crepioca) return
+    setMeals((prev) => prev.map((meal) => ({
+      ...meal,
+      foods: meal.foods.map((food) =>
+        normalizeFoodName(food.name) === normalizeFoodName(crepioca.n) && food.unit === 'unid'
+          ? { ...food, ...calcMacros(crepioca, food.qty, food.unit) }
+          : food
+      ),
+    })))
+  }, [customFoods, mealsHydrated, foodCatalog])
+
   // Load full meals from localStorage (PERSIST data across tab switches)
   useEffect(() => {
     if (!pacienteId) { setMealsHydrated(true); return }
