@@ -453,7 +453,7 @@ export default function PlanoAlimentarLayout({
 }: PlanoAlimentarProps) {
   void _nomePaciente
   const [meals, setMeals] = useState<Meal[]>(createInitialMeals)
-  const [mealsHydrated, setMealsHydrated] = useState(false)
+  const [hydratedPatientId, setHydratedPatientId] = useState<string | null>(null)
   const [customFoods, setCustomFoods] = useState<TBCAFood[]>([])
   const [foodCatalogLoading, setFoodCatalogLoading] = useState(true)
   const [foodCatalogError, setFoodCatalogError] = useState('')
@@ -503,7 +503,7 @@ export default function PlanoAlimentarLayout({
 
   // Recalcula a crepioca já presente em planos salvos para aplicar o peso corrigido de 115 g por unidade.
   useEffect(() => {
-    if (!mealsHydrated || customFoods.length === 0) return
+    if (!pacienteId || hydratedPatientId !== pacienteId || customFoods.length === 0) return
     const crepioca = foodCatalog.find((food) => normalizeFoodName(food.n) === normalizeFoodName('Crepioca - (tapioca 65g) (1 und ovo)'))
     if (!crepioca) return
     setMeals((prev) => prev.map((meal) => ({
@@ -514,11 +514,12 @@ export default function PlanoAlimentarLayout({
           : food
       ),
     })))
-  }, [customFoods, mealsHydrated, foodCatalog])
+  }, [customFoods, hydratedPatientId, pacienteId, foodCatalog])
 
   // Load full meals from localStorage (PERSIST data across tab switches)
   useEffect(() => {
-    if (!pacienteId) { setMealsHydrated(true); return }
+    if (!pacienteId) { setHydratedPatientId(null); return }
+    setHydratedPatientId(null)
     const timer = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(`nutricare:plano_meals_full:${pacienteId}`)
@@ -529,16 +530,16 @@ export default function PlanoAlimentarLayout({
           }
         }
       } catch { /* ignore */ }
-      setMealsHydrated(true)
+      setHydratedPatientId(pacienteId)
     }, 0)
     return () => window.clearTimeout(timer)
   }, [pacienteId])
 
   // Save full meals to localStorage whenever they change
   useEffect(() => {
-    if (!pacienteId || !mealsHydrated) return
+    if (!pacienteId || hydratedPatientId !== pacienteId) return
     window.localStorage.setItem(`nutricare:plano_meals_full:${pacienteId}`, JSON.stringify(meals))
-  }, [meals, pacienteId, mealsHydrated])
+  }, [meals, pacienteId, hydratedPatientId])
 
   // Caloria Final + Estratégia vindas da aba Gasto Calórico (via localStorage).
   const [planoConfig, setPlanoConfig] = useState<{
@@ -569,7 +570,7 @@ export default function PlanoAlimentarLayout({
 
   // Persist meals to localStorage for the "Envio do Plano" tab
   useEffect(() => {
-    if (!pacienteId || !mealsHydrated) return
+    if (!pacienteId || hydratedPatientId !== pacienteId) return
     const mealsForEnvio = meals.map(m => ({
       id: m.id,
       name: m.name,
@@ -580,7 +581,7 @@ export default function PlanoAlimentarLayout({
       ),
     }))
     window.localStorage.setItem(`plano_meals_${pacienteId}`, JSON.stringify(mealsForEnvio))
-  }, [meals, pacienteId, mealsHydrated])
+  }, [meals, pacienteId, hydratedPatientId])
 
   // O gráfico de pizza sempre usa a Caloria Final do Gasto Calórico.
   const totalKcal = planoConfig.caloriaFinal ?? gastoCaloricoTotal ?? 1850
