@@ -76,12 +76,12 @@ const CONTENT_BOTTOM = 78;              // 0,5mm acima do baseline do texto "Nut
 const SHOP_HEADER_H = 48;              // espaço do cabeçalho dentro do quadrado
 const SHOP_LINE_H = 19;               // altura de cada linha de item
 const SHOP_BOTTOM_PAD = 20;           // padding inferior do quadrado
-const BACKGROUND_OPACITY = 0.15;
+const BACKGROUND_OPACITY = 0.30;
 const FOOTER_LOGO_OPACITY = 0.15;
 const BOX_RADIUS = 8;
 // Quadros dos PDFs devem ser totalmente brancos, sem transparência.
 // Esta constante é usada pelo plano alimentar, lista de compras e orientações.
-const BOX_FILL_OPACITY = 1;
+const BOX_FILL_OPACITY = 0.94;
 const CRN_LABEL = process.env.NUTRICARE_CRN || "CRN:";
 
 const assetCache = new Map<string, Buffer | null>();
@@ -180,7 +180,7 @@ function wrapText(text: string, maxWidth: number, font: PDFFont, size: number) {
   const lines: string[] = [];
 
   for (const paragraph of paragraphs) {
-    const words = paragraph.split(/\s+/).filter(Boolean);
+    const words = paragraph.match(/\(1\s+und\s+ovo\)|\S+/gi) || [];
     if (words.length === 0) {
       lines.push("");
       continue;
@@ -291,6 +291,7 @@ function getRawWeightFactor(foodName: string): number {
 
 function simplifyFoodName(fullName: string): string {
   if (!fullName) return fullName;
+  if (fullName.trim().toLocaleLowerCase("pt-BR") === "pão trigo") return "Pão francês";
   const parts = fullName.split(",").map(p => p.trim()).filter(Boolean);
   if (parts.length <= 1) return fullName;
 
@@ -524,21 +525,21 @@ function drawHeader(doc: LayoutDoc, page: PDFPage, options: BasePageOptions) {
   ].filter(Boolean);
   const infoMaxWidth = options.showMetrics ? 315 : 440;
 
-  page.drawText(fitText(infoLine1Parts.join(" | "), infoMaxWidth, doc.fontBold, 10), {
+  page.drawText(fitText(infoLine1Parts.join(" | "), infoMaxWidth, doc.fontRegular, 9.4), {
     x: infoX,
     y: HEADER_TOP - 46,
-    size: 10,
-    font: doc.fontBold,
-    color: rgb(0.05, 0.05, 0.05),
+    size: 9.4,
+    font: doc.fontRegular,
+    color: rgb(0.12, 0.12, 0.12),
   });
 
   if (infoLine2Parts.length > 0) {
-    page.drawText(fitText(infoLine2Parts.join(" | "), infoMaxWidth, doc.fontBold, 10), {
+    page.drawText(fitText(infoLine2Parts.join(" | "), infoMaxWidth, doc.fontRegular, 9.4), {
       x: infoX,
       y: HEADER_TOP - 60,
-      size: 10,
-      font: doc.fontBold,
-      color: rgb(0.05, 0.05, 0.05),
+      size: 9.4,
+      font: doc.fontRegular,
+      color: rgb(0.12, 0.12, 0.12),
     });
   }
 
@@ -568,11 +569,11 @@ function drawHeader(doc: LayoutDoc, page: PDFPage, options: BasePageOptions) {
   });
 
   const titleText = options.title.toUpperCase();
-  const titleWidth = doc.fontBold.widthOfTextAtSize(titleText, 20);
+  const titleWidth = doc.fontBold.widthOfTextAtSize(titleText, 21);
   page.drawText(titleText, {
     x: (PAGE_WIDTH - titleWidth) / 2,
     y: TITLE_Y,
-    size: 20,
+    size: 21,
     font: doc.fontBold,
     color: rgb(0.05, 0.05, 0.05),
   });
@@ -580,17 +581,14 @@ function drawHeader(doc: LayoutDoc, page: PDFPage, options: BasePageOptions) {
 
 function drawFooter(doc: LayoutDoc, page: PDFPage) {
   const footerY = 56;
-  // Posições alinhadas ao PDF de avaliação física: assinatura y=59,75,
-  // linha y=59,6 e CRN y=39,75.
-  const textShiftDown = 8.25;
-  const ruleShiftDown = 6.4;
+  // Posições e tamanhos alinhados ao rodapé do PDF de avaliação física.
   const nomeBase = (doc.nutricionistaNome || "").trim();
   const crnRodape = (doc.nutricionistaCrn || CRN_LABEL).trim();
 
   const scriptFont = doc.fontScript || doc.fontBold;
 
   // Linha 1: "Nutricionista: {nome}" em GreatVibes 18pt
-  const nutriLineSize = doc.fontScript ? 18 : 13;
+  const nutriLineSize = doc.fontScript ? 17 : 13;
   const fullNutriText = nomeBase ? `Nutricionista: ${nomeBase}` : "Nutricionista:";
   const nutriTextWidth = Math.min(
     scriptFont.widthOfTextAtSize(fullNutriText, nutriLineSize),
@@ -599,7 +597,7 @@ function drawFooter(doc: LayoutDoc, page: PDFPage) {
 
   page.drawText(fullNutriText, {
     x: PAGE_MARGIN_X,
-    y: footerY + 12 - textShiftDown,
+    y: 66,
     size: nutriLineSize,
     font: scriptFont,
     color: rgb(0.12, 0.12, 0.12),
@@ -607,18 +605,18 @@ function drawFooter(doc: LayoutDoc, page: PDFPage) {
 
   // Linha acompanhando apenas o texto do nutricionista
   page.drawLine({
-    start: { x: PAGE_MARGIN_X, y: footerY + 10 - ruleShiftDown },
-    end: { x: PAGE_MARGIN_X + nutriTextWidth, y: footerY + 10 - ruleShiftDown },
+    start: { x: PAGE_MARGIN_X, y: 62 },
+    end: { x: PAGE_MARGIN_X + nutriTextWidth, y: 62 },
     thickness: 0.8,
     color: rgb(0.2, 0.2, 0.2),
   });
 
   // Linha 2: CRN em GreatVibes 16pt (2pt menos que o nome)
-  const crnLineSize = doc.fontScript ? 16 : 11;
+  const crnLineSize = doc.fontScript ? 15 : 11;
 
   page.drawText(crnRodape, {
     x: PAGE_MARGIN_X,
-    y: footerY - 8 - textShiftDown,
+    y: 36,
     size: crnLineSize,
     font: scriptFont,
     color: rgb(0.25, 0.25, 0.25),
@@ -705,8 +703,8 @@ function drawMealBox(doc: LayoutDoc, page: PDFPage, x: number, y: number, width:
   drawRoundedRect(page, x, y, width, height, BOX_RADIUS, {
     fillColor: rgb(1, 1, 1),
     fillOpacity: BOX_FILL_OPACITY,
-    borderColor: rgb(0.15, 0.15, 0.15),
-    borderWidth: 1,
+    borderColor: rgb(0.54, 0.60, 0.50),
+    borderWidth: 0.8,
   });
 
   const headerY = y + height - 22;
@@ -1137,8 +1135,8 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, items: ShoppingItem[],
   drawRoundedRect(page, boxX, boxY, boxWidth, boxHeight, BOX_RADIUS, {
     fillColor: rgb(1, 1, 1),
     fillOpacity: BOX_FILL_OPACITY,
-    borderColor: rgb(0.16, 0.16, 0.16),
-    borderWidth: 1,
+    borderColor: rgb(0.54, 0.60, 0.50),
+    borderWidth: 0.8,
   });
 
   page.drawText(`quantidades totais para ${shoppingDays} dias - quantidades do alimento cru ou em natura`, {
@@ -1283,8 +1281,8 @@ function drawProtocolBox(doc: LayoutDoc, page: PDFPage, x: number, y: number, wi
   drawRoundedRect(page, x, y, width, height, BOX_RADIUS, {
     fillColor: rgb(1, 1, 1),
     fillOpacity: BOX_FILL_OPACITY,
-    borderColor: rgb(0.16, 0.16, 0.16),
-    borderWidth: 1,
+    borderColor: rgb(0.54, 0.60, 0.50),
+    borderWidth: 0.8,
   });
 
   const nameText = fitText(protocol?.name || "orientação", width - 20, doc.fontBold, 12);
