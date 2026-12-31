@@ -740,8 +740,8 @@ function EvolutionIntro() {
         <Text style={styles.evolutionNoteText}>
           Na sua próxima avaliação, este
           {"\n"}espaço exibirá um gráfico com sua
-          {"\n"}evolução de peso, massa muscular e
-          {"\n"}% de gordura
+          {"\n"}evolução de peso,
+          {"\n"}massa muscular e % de gordura
         </Text>
       </View>
     </View>
@@ -1181,7 +1181,7 @@ export function AvaliacaoPdfDocument({ paciente, dados, nutricionista }: PdfProp
             classification={hasPositive(muscleMassKg) ? dados.classificacaoMassaMuscular : null}
           />
           <CompositionRow
-            label={"Índice de Massa Muscular\nEsquelética"}
+            label="Massa Muscular Esquelética"
             reference={dados.classificacaoImme?.referencia}
             result={hasPositive(immePdf) ? `${toFixedPt(immePdf, 2)} kg/m²` : "—"}
             classification={hasPositive(immePdf) ? dados.classificacaoImme : null}
