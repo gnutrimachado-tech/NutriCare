@@ -60,9 +60,13 @@ export default async function GastoCaloricoPage({ params }: Props) {
 
   const pesoKg = Number(anamnese?.peso ?? 0);
   const alturaCm = Number(anamnese?.altura ?? 0);
-  // Mantém a origem original do Gasto Calórico: o percentual de gordura
-  // sincronizado na Anamnese pela avaliação antropométrica.
-  const percentualGordura = Number(anamnese?.percentual_gordura ?? 0);
+  // A Anamnese recebe os resultados da Antropometria. Para os protocolos
+  // que exigem massa magra, usa a massa livre de gordura (peso - massa adiposa).
+  const massaAdiposaKg = Number(anamnese?.massa_adiposa ?? 0);
+  const massaLivreGorduraKg =
+    pesoKg > 0 && massaAdiposaKg > 0 && massaAdiposaKg < pesoKg
+      ? Math.round((pesoKg - massaAdiposaKg) * 10) / 10
+      : null;
 
   const massaMuscularAnamnese = anamnese?.massa_muscular ? Number(anamnese.massa_muscular) : null;
   const massaMuscularAntropometria = evolucao?.massa_muscular ? Number(evolucao.massa_muscular) : null;
@@ -104,7 +108,7 @@ export default async function GastoCaloricoPage({ params }: Props) {
         idade={idade}
         pesoKg={pesoKg}
         alturaCm={alturaCm}
-        percentualGordura={percentualGordura}
+        massaLivreGorduraKg={massaLivreGorduraKg}
         nomePaciente={paciente.nome}
         massaMuscularAnamnese={massaMuscularAnamnese}
         massaMuscularAntropometria={massaMuscularAntropometria}
