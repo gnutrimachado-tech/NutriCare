@@ -152,9 +152,8 @@ function toNullableNumber(value: unknown) {
 }
 
 // Converte os formatos históricos para massa muscular esquelética em kg.
-// A ordem evita tratar massa livre de gordura como músculo medido:
-// 1) valor esquelético já salvo; 2) reconstrução pelo IMME; 3) estimativa
-// de 45% da massa livre de gordura para registros antigos.
+// Prioriza o valor muscular próprio salvo no snapshot ou no registro legado;
+// usa o IMME como reconstrução somente quando não há valor direto.
 export function obterMassaMuscularHistorica(
   snapshot: AvaliacaoHistoricoSnapshot | null,
   massaMuscularLegada: unknown,
