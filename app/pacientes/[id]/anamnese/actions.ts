@@ -113,6 +113,7 @@ export async function sincronizarAntropometria(
 ) {
   const existente = await prisma.anamneses.findFirst({
     where: { paciente_id: pacienteId },
+    orderBy: { created_at: "desc" },
   });
 
   const limpar = (valor: number | null | undefined) => {
