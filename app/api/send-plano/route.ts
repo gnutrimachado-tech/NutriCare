@@ -545,8 +545,9 @@ function drawHeader(doc: LayoutDoc, page: PDFPage, options: BasePageOptions) {
 
   if (options.showMetrics) {
     const rightX = PAGE_WIDTH - PAGE_MARGIN_X - 134;
+    const massaLivreGordura = Math.max(0, Number(options.pesoKg || 0) - Number(options.massaAdiposa || 0));
     const metrics = [
-      `massa muscular: ${formatMetric(options.massaMuscular, "kg")}`,
+      `massa livre de gordura: ${formatMetric(massaLivreGordura, "kg")}`,
       `massa adiposa: ${formatMetric(options.massaAdiposa, "kg")}`,
       `% de gordura: ${formatMetric(options.percGordura, "%")}`,
     ];
@@ -597,7 +598,7 @@ function drawFooter(doc: LayoutDoc, page: PDFPage) {
 
   page.drawText(fullNutriText, {
     x: PAGE_MARGIN_X,
-    y: 66,
+    y: 68,
     size: nutriLineSize,
     font: scriptFont,
     color: rgb(0.12, 0.12, 0.12),
@@ -605,8 +606,8 @@ function drawFooter(doc: LayoutDoc, page: PDFPage) {
 
   // Linha acompanhando apenas o texto do nutricionista
   page.drawLine({
-    start: { x: PAGE_MARGIN_X, y: 62 },
-    end: { x: PAGE_MARGIN_X + nutriTextWidth, y: 62 },
+    start: { x: PAGE_MARGIN_X, y: 64 },
+    end: { x: PAGE_MARGIN_X + nutriTextWidth, y: 64 },
     thickness: 0.8,
     color: rgb(0.2, 0.2, 0.2),
   });
@@ -616,7 +617,7 @@ function drawFooter(doc: LayoutDoc, page: PDFPage) {
 
   page.drawText(crnRodape, {
     x: PAGE_MARGIN_X,
-    y: 36,
+    y: 38,
     size: crnLineSize,
     font: scriptFont,
     color: rgb(0.25, 0.25, 0.25),
