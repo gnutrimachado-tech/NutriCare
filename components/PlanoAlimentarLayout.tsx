@@ -34,6 +34,11 @@ const UNIT_FACTORS: Record<string, number> = {
   xicara: 240,
 }
 
+function getUnitFactor(foodName: string, unit: string): number {
+  if (unit === 'unid' && normalizeFoodName(foodName) === normalizeFoodName('Crepioca - (tapioca 65g) (1 und ovo)')) return 115
+  return UNIT_FACTORS[unit] || 1
+}
+
 const UNIT_OPTIONS = [
   { value: 'g', label: 'gramas' },
   { value: 'ml', label: 'ml' },
@@ -186,7 +191,7 @@ interface Meal {
 
 // ==================== HELPER: calculate macros from TBCA ====================
 function calcMacros(food: TBCAFood, qty: number, unit: string) {
-  const grams = qty * (UNIT_FACTORS[unit] || 1)
+  const grams = qty * getUnitFactor(food.n, unit)
   const factor = grams / 100
   return {
     prot: Math.round(food.p * factor * 10) / 10,
@@ -805,7 +810,7 @@ export default function PlanoAlimentarLayout({
       const existing = m.foods.find((f) => f.id === foodId)
       if (!existing) return m
       const totalGrams = existing.baseGrams
-      const newFactor = UNIT_FACTORS[unit] || 1
+      const newFactor = getUnitFactor(existing.name, unit)
       const newQty = Math.round((totalGrams / newFactor) * 10) / 10
       return {
         ...m,
@@ -1654,7 +1659,7 @@ function FoodRow({
               onChange={(name) => onUpdateSub(sub.id, { name })}
               foods={foods}
               onSelect={(tbcaFood) => {
-                const grams = sub.qty * (UNIT_FACTORS[sub.unit] || 1)
+                const grams = sub.qty * getUnitFactor(tbcaFood.n, sub.unit)
                 const factor = grams / 100
                 onUpdateSub(sub.id, {
                   name: tbcaFood.n,
@@ -1680,7 +1685,7 @@ function FoodRow({
                   const qty = Math.min(parseFloat(v.replace(',', '.')) || 0, 9999)
                   const tbcaFood = foods.find((t) => t.n === sub.name)
                   if (tbcaFood) {
-                    const grams = qty * (UNIT_FACTORS[sub.unit] || 1)
+                    const grams = qty * getUnitFactor(tbcaFood.n, sub.unit)
                     const factor = grams / 100
                     onUpdateSub(sub.id, {
                       qty,
@@ -1709,7 +1714,7 @@ function FoodRow({
                   const newUnit = e.target.value
                   const tbcaFood = foods.find((t) => t.n === sub.name)
                   if (tbcaFood) {
-                    const grams = sub.qty * (UNIT_FACTORS[newUnit] || 1)
+                    const grams = sub.qty * getUnitFactor(tbcaFood.n, newUnit)
                     const factor = grams / 100
                     onUpdateSub(sub.id, {
                       unit: newUnit,
