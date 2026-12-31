@@ -296,7 +296,7 @@ export async function POST(req: NextRequest) {
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
       req.headers.get("origin") ||
       "http://localhost:3000";
-    const baseUrl = String(rawBase).replace(/\\/+$/, "");
+    const baseUrl = String(rawBase).replace(/\/+$/, "");
     const logoUrl = `${baseUrl}/logo-nutricare.png`;
 
     const html = `
