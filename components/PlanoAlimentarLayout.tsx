@@ -520,6 +520,7 @@ export default function PlanoAlimentarLayout({
   useEffect(() => {
     if (!pacienteId) { setHydratedPatientId(null); return }
     setHydratedPatientId(null)
+    setMeals(createInitialMeals())
     const timer = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(`nutricare:plano_meals_full:${pacienteId}`)
@@ -529,7 +530,7 @@ export default function PlanoAlimentarLayout({
             setMeals(parsed.map((m: Meal) => ({ ...m, editingTime: m.editingTime ?? false })))
           }
         }
-      } catch { /* ignore */ }
+      } catch { /* mantém refeições iniciais se o armazenamento estiver inválido */ }
       setHydratedPatientId(pacienteId)
     }, 0)
     return () => window.clearTimeout(timer)
