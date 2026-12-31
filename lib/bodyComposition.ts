@@ -23,7 +23,7 @@ export interface Classificacao {
   label: string;
 }
 
-// IMME (Índice de Massa Muscular Esquelética, kg/m²) — matriz de referência
+// IMME (Massa Muscular Esquelética, kg/m²) — matriz de referência
 // por sexo e faixa etária (5 faixas), conforme tabela enviada pelo nutri.
 const IMME_TABLE = {
   F: [
