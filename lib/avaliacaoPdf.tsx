@@ -568,8 +568,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
   },
   comparisonLabel: {
-    fontSize: 8.1,
-    lineHeight: 9.2,
+    fontSize: 8.6,
     fontWeight: 700,
     color: "#232823",
     marginBottom: 1,
