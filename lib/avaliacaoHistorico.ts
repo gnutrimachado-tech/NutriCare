@@ -64,33 +64,22 @@ export function evolucaoPontoDeRegistro(
 ): EvolucaoPontoHistorico {
   const snap = extrairSnapshotDeEvolucao(r);
   const baseData: any = snap?.dataAvaliacao || r.data_avaliacao || r.created_at || null;
-  const skeletalMass = Number(snap?.resumo.massaMuscularEsqueleticaKg);
+  const skeletalMass = Number(
+    snap?.resumo.massaMuscularEsqueleticaKg ??
+    snap?.resumo.massaMuscularKg ??
+    r.massa_muscular
+  );
   const imme = Number(snap?.resumo.imme);
-  const peso = Number(snap?.resumo.pesoKg ?? r.peso ?? 0);
-  const bfPct = Number(snap?.resumo.bodyFatPct ?? r.percentual_gordura ?? 0);
-  const massaLivreGorduraSalva = Number(snap?.resumo.massaLivreGorduraKg);
-  const massaLivreGordura =
-    Number.isFinite(massaLivreGorduraSalva) && massaLivreGorduraSalva > 0
-      ? massaLivreGorduraSalva
-      : peso > 0 && bfPct > 0 && bfPct < 100
-        ? peso * (1 - bfPct / 100)
-        : null;
-  const valorDiretoValido =
-    Number.isFinite(skeletalMass) &&
-    skeletalMass > 0 &&
-    (massaLivreGordura === null || Math.abs(skeletalMass - massaLivreGordura) > 0.2);
   const massaPeloImme =
     Number.isFinite(imme) && imme > 0 && Number(alturaCm) > 0
       ? imme * (Number(alturaCm) / 100) ** 2
       : null;
-  const immeValido =
-    massaPeloImme !== null &&
-    (massaLivreGordura === null || Math.abs(massaPeloImme - massaLivreGordura) > 0.2);
-  const skeletalMassKg = valorDiretoValido
-    ? skeletalMass
-    : immeValido
-      ? massaPeloImme
-      : null;
+  // Massa muscular é um dado próprio. Não deve ser descartada por estar
+  // próxima ou coincidir com a massa livre de gordura.
+  const skeletalMassKg =
+    Number.isFinite(skeletalMass) && skeletalMass > 0
+      ? skeletalMass
+      : massaPeloImme;
   return {
     id: r.id,
     data: fmtData(baseData),
@@ -172,34 +161,17 @@ export function obterMassaMuscularHistorica(
   alturaCm: number
 ): number | null {
   const valorDireto = toNullableNumber(
-    snapshot?.resumo.massaMuscularEsqueleticaKg
+    snapshot?.resumo.massaMuscularEsqueleticaKg ??
+    snapshot?.resumo.massaMuscularKg ??
+    massaMuscularLegada
   );
-  const massaLivreGorduraSalva = toNullableNumber(
-    snapshot?.resumo.massaLivreGorduraKg
-  );
-  const peso = toNullableNumber(snapshot?.resumo.pesoKg);
-  const bfPct = toNullableNumber(snapshot?.resumo.bodyFatPct);
-  const massaLivreGordura =
-    massaLivreGorduraSalva ??
-    (peso !== null && peso > 0 && bfPct !== null && bfPct > 0 && bfPct < 100
-      ? peso * (1 - bfPct / 100)
-      : null);
-  if (
-    valorDireto !== null &&
-    valorDireto > 0 &&
-    (massaLivreGordura === null || Math.abs(valorDireto - massaLivreGordura) > 0.2)
-  ) return valorDireto;
+  if (valorDireto !== null && valorDireto > 0) return valorDireto;
 
   const imme = toNullableNumber(snapshot?.resumo.imme);
   const altura = Number(alturaCm);
   if (imme !== null && imme > 0 && Number.isFinite(altura) && altura > 0) {
     const alturaMetros = altura / 100;
-    const massaKg = imme * alturaMetros * alturaMetros;
-    if (
-      massaLivreGordura !== null &&
-      Math.abs(massaKg - massaLivreGordura) <= 0.2
-    ) return null;
-    return Math.round(massaKg * 10) / 10;
+    return Math.round(imme * alturaMetros * alturaMetros * 10) / 10;
   }
 
   return null;
