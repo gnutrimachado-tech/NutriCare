@@ -665,7 +665,7 @@ export default function GastoCaloricoLayout({
                 <div style={readonlyFieldStyle}>{alturaCm}</div>
               </div>
               <div>
-                <label style={labelStyle}>
+                <label style={{ ...labelStyle, whiteSpace: "nowrap", fontSize: "9px", letterSpacing: "0.25px" }}>
                   Massa Livre de Gordura (kg)
                 </label>
                 <input
