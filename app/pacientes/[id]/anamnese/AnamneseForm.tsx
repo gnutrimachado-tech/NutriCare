@@ -487,6 +487,9 @@ export default function AnamneseForm({ pacienteId, dados }: Props) {
               style={inputLinhaStyle}
               readOnly
               value={
+                dados?.peso !== null &&
+                dados?.peso !== undefined &&
+                String(dados?.massa_adiposa ?? "").trim() !== "" &&
                 Number(dados?.peso) > 0 &&
                 Number(dados?.massa_adiposa) >= 0 &&
                 Number(dados?.massa_adiposa) < Number(dados?.peso)
