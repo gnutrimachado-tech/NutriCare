@@ -26,7 +26,7 @@ const CAMPOS_FIXOS = [
   { id: "peso", label: "Peso (kg)" },
   { id: "altura", label: "Altura (cm)" },
   { id: "percentual_gordura", label: "Percentual de gordura (%)" },
-  { id: "massa_muscular", label: "Massa Muscular Esquelética (kg)" },
+  { id: "massa_muscular", label: "Massa Livre de Gordura (kg)" },
   { id: "massa_adiposa", label: "Massa Adiposa (kg)" },
   { id: "agua_corporal", label: "Água Corporal (%)" },
   { id: "historico_clinico", label: "Histórico Clínico" },
@@ -481,8 +481,21 @@ export default function AnamneseForm({ pacienteId, dados }: Props) {
             <input type="text" name="percentual_gordura" style={inputLinhaStyle} defaultValue={valorDecimal(dados?.percentual_gordura)} />
           </div>
           <div style={campoPequenoStyle}>
-            <label style={campoLabelStyle}>Massa Muscular Esquelética (kg)</label>
-            <input type="text" name="massa_muscular" style={inputLinhaStyle} defaultValue={valorDecimal(dados?.massa_muscular)} />
+            <label style={campoLabelStyle}>Massa Livre de Gordura (kg)</label>
+            <input
+              type="text"
+              style={inputLinhaStyle}
+              readOnly
+              value={
+                Number(dados?.peso) > 0 &&
+                Number(dados?.massa_adiposa) >= 0 &&
+                Number(dados?.massa_adiposa) < Number(dados?.peso)
+                  ? valorDecimal(Number(dados?.peso) - Number(dados?.massa_adiposa))
+                  : ""
+              }
+            />
+            {/* Preserva o valor original de massa muscular esquelética no banco. */}
+            <input type="hidden" name="massa_muscular" value={valorDecimal(dados?.massa_muscular)} />
           </div>
           <div style={campoPequenoStyle}>
             <label style={campoLabelStyle}>Massa Adiposa (kg)</label>
