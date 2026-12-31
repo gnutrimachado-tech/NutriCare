@@ -1121,19 +1121,16 @@ export default function AntropometriaLayout({
 
   // =================== Composição corporal / IMG / FFMI / % de água ===================
   const sexoCodigo: SexoBC = sexoPaciente === "Feminino" ? "F" : "M";
-  // Preserva o cálculo que já existia no NutriCare: quando o protocolo
-  // antropométrico está completo, estima a massa muscular esquelética como
-  // 45% da massa livre de gordura. Ao editar peso/dobras/circunferências,
-  // result muda e este valor, IMME e classificações são recalculados.
-  // Sem protocolo completo, mantém o valor informado na Anamnese.
+  // A massa muscular esquelética permanece vinculada ao valor próprio
+  // calculado/informado na Anamnese. Dobras e circunferências recalculam
+  // gordura, massa adiposa e massa livre de gordura, sem substituir músculo
+  // por uma fração arbitrária da massa livre de gordura.
   const massaMuscularEsqueleticaKg =
-    canCalculate && result.massaLivreGordura !== null
-      ? round1(result.massaLivreGordura * 0.45)
-      : massaMuscularEsqueleticaDireta !== null &&
-          Number.isFinite(massaMuscularEsqueleticaDireta) &&
-          massaMuscularEsqueleticaDireta > 0
-        ? round1(massaMuscularEsqueleticaDireta)
-        : null;
+    massaMuscularEsqueleticaDireta !== null &&
+    Number.isFinite(massaMuscularEsqueleticaDireta) &&
+    massaMuscularEsqueleticaDireta > 0
+      ? round1(massaMuscularEsqueleticaDireta)
+      : null;
   const immeVal =
     massaMuscularEsqueleticaKg !== null && alturaCm > 0
       ? calcularIMME(massaMuscularEsqueleticaKg, alturaCm)
