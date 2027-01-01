@@ -8,6 +8,7 @@
 
 export interface TBCAFood {
   n: string   // nome
+  forma_preparo?: string | null // forma selecionada no cadastro personalizado ou inferida pelo nome TBCA
   k: number   // kcal
   p: number   // proteina (g)
   l: number   // lipidios/gordura (g)
