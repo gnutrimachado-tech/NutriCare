@@ -1155,7 +1155,7 @@ export default function PlanoAlimentarLayout({
                               foods={foodCatalog}
                               mealId={meal.id}
                               subs={meal.subs[food.id] || []}
-                              onUpdateName={(name) => updateFood(meal.id, food.id, { name })}
+                              onUpdateName={(name) => updateFood(meal.id, food.id, { name, forma_preparo: getFoodPreparationForm(name) })}
                               onSelectTBCA={(tbca) => selectFoodFromTBCA(meal.id, food.id, tbca)}
                               onUpdateQty={(qty) => updateFoodQty(meal.id, food.id, qty)}
                               onUpdateUnit={(unit) => updateFoodUnit(meal.id, food.id, unit)}
@@ -1690,7 +1690,7 @@ function FoodRow({
           <td style={{ ...tdStyle, borderBottom: '1px solid #bee3f8' }}>
             <TacoAutocomplete
               value={sub.name}
-              onChange={(name) => onUpdateSub(sub.id, { name })}
+              onChange={(name) => onUpdateSub(sub.id, { name, forma_preparo: getFoodPreparationForm(name) })}
               foods={foods}
               onSelect={(tbcaFood) => {
                 const grams = sub.qty * getUnitFactor(tbcaFood.n, sub.unit)
