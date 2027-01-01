@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { convertToPurchaseQuantity, formatShoppingQuantity, getFoodPreparationForm } from '@/lib/foodConversion'
 
 type EnvioPlanoProps = {
   pacienteId: string
@@ -20,6 +21,7 @@ interface MealFood {
   name: string
   qty: number
   unit: string
+  forma_preparo?: string
 }
 
 interface EnvioMeal {
@@ -28,6 +30,18 @@ interface EnvioMeal {
   time: string
   foods: MealFood[]
   subs: Record<string, MealFood[]>
+}
+
+interface ShoppingListItem {
+  name: string
+  qty: number
+  unit: string
+  displayQty: string
+  category: 'principal' | 'substituicao'
+  forma_preparo: string
+  converted: boolean
+  mealName?: string
+  substitutes?: string
 }
 
 interface Protocol {
@@ -74,7 +88,7 @@ function PrintableLayout({
   percGordura: number
   meals: EnvioMeal[]
   protocol?: Protocol
-  shoppingList?: { name: string; displayQty: string }[]
+  shoppingList?: ShoppingListItem[]
   shoppingDays?: number
 }) {
   return (
@@ -229,26 +243,47 @@ function PrintableLayout({
               Quantidades totais para <strong>{shoppingDays || 30} dias</strong> - quantidades do alimento cru ou em natura
             </div>
             {shoppingList && shoppingList.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                {shoppingList.map((item, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      border: '1px solid #d1d5db',
-                      borderRadius: 10,
-                      padding: '10px 14px',
-                      fontSize: 12,
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 8,
-                      background: 'rgba(255,255,255,0.55)',
-                    }}
-                  >
-                    <span>{item.name}</span>
-                    <strong style={{ whiteSpace: 'nowrap' }}>{item.displayQty}</strong>
-                  </div>
-                ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {([
+                  { key: 'principal', title: 'ALIMENTOS PRINCIPAIS', color: '#276749' },
+                  { key: 'substituicao', title: 'SUBSTITUIÇÕES — QUANTIDADE POR OPÇÃO', color: '#2b6cb0' },
+                ] as const).map((section) => {
+                  const sectionItems = shoppingList.filter((item) => item.category === section.key)
+                  if (sectionItems.length === 0) return null
+                  return (
+                    <div key={section.key}>
+                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.6, color: section.color, borderBottom: `2px solid ${section.color}`, paddingBottom: 5, marginBottom: 8 }}>
+                        {section.title}
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        {sectionItems.map((item, idx) => (
+                          <div
+                            key={`${item.name}-${item.mealName || ''}-${idx}`}
+                            style={{
+                              border: '1px solid #d1d5db',
+                              borderRadius: 10,
+                              padding: '10px 14px',
+                              fontSize: 12,
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 8,
+                              background: 'rgba(255,255,255,0.55)',
+                            }}
+                          >
+                            <span style={{ minWidth: 0 }}>
+                              <strong>{item.name}</strong>
+                              <span style={{ display: 'block', fontSize: 10, color: '#64748b', marginTop: 3 }}>
+                                {item.forma_preparo}{item.mealName ? ` · ${item.mealName}` : ''}
+                              </span>
+                            </span>
+                            <strong style={{ whiteSpace: 'nowrap' }}>{item.displayQty}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             ) : (
               <div style={{ color: '#999', fontStyle: 'italic' }}>—</div>
@@ -375,43 +410,54 @@ export default function EnvioPlanoLayout({
     setExpandedMeals(prev => ({ ...prev, [id]: !prev[id] }))
   }
 
-  // Shopping list: aggregate all foods + subs for N days
+  // Alimentos principais são agregados; substituições ficam separadas como opções alternativas.
   const shoppingList = (() => {
     const days = shoppingDays > 0 ? shoppingDays : 1
-    const map: Record<string, { qty: number; unit: string }> = {}
+    const mainMap = new Map<string, { name: string; qty: number; unit: string; form: string }>()
+    const alternatives: Array<{ name: string; qty: number; unit: string; form: string; mealName: string; substitutes?: string }> = []
     for (const meal of meals) {
-      for (const f of meal.foods) {
-        if (!f.name) continue
-        const key = `${f.name}|${f.unit}`
-        if (!map[key]) map[key] = { qty: 0, unit: f.unit }
-        map[key].qty += f.qty * days
+      for (const food of meal.foods) {
+        if (!food.name) continue
+        const form = getFoodPreparationForm(food.name, food.forma_preparo)
+        const key = `${food.name}| ${food.unit}| ${form}`
+        const existing = mainMap.get(key)
+        if (existing) existing.qty += food.qty * days
+        else mainMap.set(key, { name: food.name, qty: food.qty * days, unit: food.unit, form })
       }
-      for (const subs of Object.values(meal.subs)) {
-        for (const s of subs) {
-          if (!s.name) continue
-          const key = `${s.name}|${s.unit}`
-          if (!map[key]) map[key] = { qty: 0, unit: s.unit }
-          map[key].qty += s.qty * days
+      for (const [mainFoodId, subs] of Object.entries(meal.subs)) {
+        const mainFood = meal.foods.find((food) => food.id === mainFoodId)
+        for (const sub of subs) {
+          if (!sub.name) continue
+          alternatives.push({
+            name: sub.name,
+            qty: sub.qty * days,
+            unit: sub.unit,
+            form: getFoodPreparationForm(sub.name, sub.forma_preparo),
+            mealName: meal.name,
+            substitutes: mainFood?.name || 'alimento principal',
+          })
         }
       }
     }
-    return Object.entries(map).map(([key, val]) => {
-      const totalQty = Math.round(val.qty)
-      let displayQty: string
-      if (val.unit === 'g' && totalQty > 900) {
-        const kg = Math.floor(totalQty / 1000)
-        const gRest = totalQty % 1000
-        displayQty = gRest > 0 ? `${kg}kg e ${gRest}g` : `${kg}kg`
-      } else {
-        displayQty = `${totalQty} ${val.unit}`
-      }
+    const makeItem = (item: { name: string; qty: number; unit: string; form: string }, category: 'principal' | 'substituicao', mealName?: string, substitutes?: string): ShoppingListItem => {
+      const totalQty = Math.round(item.qty)
+      const conversion = convertToPurchaseQuantity(totalQty, item.name, item.unit, item.form)
       return {
-        name: key.split('|')[0],
+        name: item.name,
         qty: totalQty,
-        unit: val.unit,
-        displayQty,
+        unit: item.unit,
+        displayQty: formatShoppingQuantity(conversion.quantity, item.unit),
+        category,
+        forma_preparo: conversion.formLabel,
+        converted: conversion.converted,
+        mealName,
+        substitutes,
       }
-    })
+    }
+    return [
+      ...[...mainMap.values()].map((item) => makeItem(item, 'principal')),
+      ...alternatives.map((item) => makeItem(item, 'substituicao', item.mealName, item.substitutes)),
+    ]
   })()
 
   const toggleProtocolSelection = (id: string) => {
