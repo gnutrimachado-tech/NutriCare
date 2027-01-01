@@ -241,7 +241,7 @@ function PrintableLayout({
           /* Lista de Compras layout */
           <div style={{ paddingBottom: '1cm' }}>
             <div style={{ fontSize: 12, color: '#475569', marginBottom: 12 }}>
-              Quantidades totais para <strong>{shoppingDays || 30} dias</strong> - quantidades do alimento cru ou em natura
+              Quantidades totais para <strong>{shoppingDays || 30} dias</strong> - conversão para compra quando disponível
             </div>
             {shoppingList && shoppingList.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
