@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect, useId, useMemo } from 'react'
 import { TBCA_FOODS, type TBCAFood } from './tbca-data'
+import { FOOD_PREPARATION_OPTIONS, getFoodPreparationForm } from '@/lib/foodConversion'
 
 function parseNumericInput(value: string): number {
   const normalized = value.trim().includes(',')
@@ -163,6 +164,7 @@ interface FoodItem {
   fat: number
   kcal: number
   baseGrams: number
+  forma_preparo?: string
 }
 
 interface SubItem {
@@ -174,6 +176,7 @@ interface SubItem {
   carb: number
   fat: number
   kcal: number
+  forma_preparo?: string
 }
 
 interface Meal {
@@ -598,6 +601,7 @@ export default function PlanoAlimentarLayout({
   const [cadCarb, setCadCarb] = useState('')
   const [cadFat, setCadFat] = useState('')
   const [cadKcal, setCadKcal] = useState('')
+  const [cadForma, setCadForma] = useState('nao_informado')
 
   // Totals
   const totals = meals.reduce(
@@ -773,6 +777,7 @@ export default function PlanoAlimentarLayout({
       fat: 0,
       kcal: 0,
       baseGrams: 100,
+      forma_preparo: 'nao_informado',
     }
     updateMeal(mealId, (m) => ({ ...m, foods: [...m.foods, newFood] }))
   }
@@ -800,7 +805,7 @@ export default function PlanoAlimentarLayout({
       return {
         ...m,
         foods: m.foods.map((f) =>
-          f.id === foodId ? { ...f, name: food.n, ...macros } : f
+          f.id === foodId ? { ...f, name: food.n, forma_preparo: getFoodPreparationForm(food.n, food.forma_preparo), ...macros } : f
         ),
       }
     })
@@ -903,6 +908,7 @@ export default function PlanoAlimentarLayout({
       f: 0,
       ca: 0,
       fe: 0,
+      forma_preparo: cadForma,
     }
     setCadSaving(true)
     setCadMessage('')
@@ -918,6 +924,7 @@ export default function PlanoAlimentarLayout({
           carboidratos: newFood.c,
           gorduras: newFood.l,
           fibras: newFood.f,
+          forma_preparo: cadForma,
         }),
       })
       const payload = await response.json().catch(() => null)
@@ -937,6 +944,7 @@ export default function PlanoAlimentarLayout({
       setCadCarb('')
       setCadFat('')
       setCadKcal('')
+      setCadForma('nao_informado')
     } catch (error) {
       setCadMessage(error instanceof Error ? error.message : 'Falha ao salvar alimento.')
       setCadMessageIsError(true)
@@ -1417,6 +1425,15 @@ export default function PlanoAlimentarLayout({
                 />
               </div>
 
+              <div style={{ marginBottom: 10 }}>
+                <label style={labelStyle}>Forma do alimento</label>
+                <select value={cadForma} onChange={(e) => setCadForma(e.target.value)} style={inputStyle}>
+                  {FOOD_PREPARATION_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, alignItems: 'end' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <label style={labelStyle}>Quantidade informada</label>
@@ -1680,6 +1697,7 @@ function FoodRow({
                 const factor = grams / 100
                 onUpdateSub(sub.id, {
                   name: tbcaFood.n,
+                  forma_preparo: getFoodPreparationForm(tbcaFood.n, tbcaFood.forma_preparo),
                   prot: Math.round(tbcaFood.p * factor * 10) / 10,
                   carb: Math.round(tbcaFood.c * factor * 10) / 10,
                   fat: Math.round(tbcaFood.l * factor * 10) / 10,
