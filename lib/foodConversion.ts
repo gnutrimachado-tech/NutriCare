@@ -79,7 +79,7 @@ export function convertToPurchaseQuantity(
   unit: string,
   form: FoodPreparationForm | string | null | undefined,
 ): { quantity: number; formLabel: string; converted: boolean } {
-  const factor = getRawPurchaseFactor(foodName, form);
+  const factor = (unit === "g" || unit === "") ? getRawPurchaseFactor(foodName, form) : null;
   if (!factor || !Number.isFinite(quantity) || quantity <= 0) {
     return { quantity, formLabel: getFoodFormLabel(form), converted: false };
   }
