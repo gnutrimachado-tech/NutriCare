@@ -27,6 +27,7 @@ model alimentos {
   nutricionista_id String?         @db.Uuid
   nome             String          @db.VarChar(200)
   categoria        String?         @db.VarChar(100)
+  forma_preparo    String?         @db.VarChar(40)
   calorias         Decimal?        @db.Decimal(8, 2)
   proteinas        Decimal?        @db.Decimal(8, 2)
   carboidratos     Decimal?        @db.Decimal(8, 2)
