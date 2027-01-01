@@ -1129,7 +1129,7 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, items: ShoppingItem[],
     borderWidth: 0.8,
   });
 
-  page.drawText(`quantidades totais para ${shoppingDays} dias - quantidades do alimento cru ou em natura`, {
+  page.drawText(`quantidades totais para ${shoppingDays} dias - conversão para compra quando disponível`, {
     x: boxX + 18,
     y: boxY + boxHeight - 26,
     size: 10,
