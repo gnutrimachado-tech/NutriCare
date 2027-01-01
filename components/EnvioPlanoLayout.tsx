@@ -39,6 +39,7 @@ interface ShoppingListItem {
   displayQty: string
   category: 'principal' | 'substituicao'
   forma_preparo: string
+  forma_label: string
   converted: boolean
   mealName?: string
   substitutes?: string
@@ -274,7 +275,7 @@ function PrintableLayout({
                             <span style={{ minWidth: 0 }}>
                               <strong>{item.name}</strong>
                               <span style={{ display: 'block', fontSize: 10, color: '#64748b', marginTop: 3 }}>
-                                {item.forma_preparo}{item.mealName ? ` · ${item.mealName}` : ''}
+                                {item.forma_label}{item.mealName ? ` · ${item.mealName}` : ''}
                               </span>
                             </span>
                             <strong style={{ whiteSpace: 'nowrap' }}>{item.displayQty}</strong>
@@ -448,7 +449,8 @@ export default function EnvioPlanoLayout({
         unit: item.unit,
         displayQty: formatShoppingQuantity(conversion.quantity, item.unit),
         category,
-        forma_preparo: conversion.formLabel,
+        forma_preparo: item.form,
+        forma_label: conversion.formLabel,
         converted: conversion.converted,
         mealName,
         substitutes,
