@@ -17,7 +17,6 @@ type MealFood = {
   name: string;
   qty?: number | string;
   unit?: string;
-  forma_preparo?: string;
 };
 
 type EnvioMeal = {
@@ -44,8 +43,6 @@ type ShoppingItem = {
   mealName?: string;
   substitutes?: string;
 };
-
-type ShoppingRow = { kind: "section"; title: string } | { kind: "item"; item: ShoppingItem };
 
 type LayoutDoc = {
   pdf: PDFDocument;
@@ -276,21 +273,7 @@ const PREP_WORDS_SET = new Set([
   "moído","moida",
 ]);
 
-function createShoppingRows(items: ShoppingItem[]): ShoppingRow[] {
-  const main = items.filter((item) => (item.category || "principal") === "principal");
-  const substitutions = items.filter((item) => item.category === "substituicao");
-  const rows: ShoppingRow[] = [];
-  if (main.length > 0) {
-    rows.push({ kind: "section", title: "ALIMENTOS PRINCIPAIS" });
-    main.forEach((item) => rows.push({ kind: "item", item }));
-  }
-  if (substitutions.length > 0) {
-    rows.push({ kind: "section", title: "SUBSTITUIÇÕES — QUANTIDADE POR OPÇÃO" });
-    substitutions.forEach((item) => rows.push({ kind: "item", item }));
-  }
-  if (rows.length === 0) rows.push({ kind: "item", item: { name: "Nenhum item disponível", displayQty: "—", category: "principal" } });
-  return rows;
-}
+
 
 function simplifyFoodName(fullName: string): string {
   if (!fullName) return fullName;
@@ -1050,12 +1033,12 @@ async function buildAllPdfsOptimized(params: {
   // Gerar páginas da Lista de Compras
   let shoppingPdf: Buffer | null = null;
   if (shoppingDoc && params.includeShoppingList) {
-    const rows = createShoppingRows(params.shoppingList);
-    // A paginação considera também os títulos das duas seções.
+    const items = params.shoppingList.length > 0 ? params.shoppingList : [{ name: "Nenhum item disponível", displayQty: "—" }];
+    // Items por página baseado na altura dinâmica do quadrado
     const maxBoxH = CONTENT_TOP - CONTENT_BOTTOM - 4;
     const shoppingPerPage = Math.max(1, Math.floor((maxBoxH - SHOP_HEADER_H - SHOP_BOTTOM_PAD) / SHOP_LINE_H));
 
-    for (let start = 0; start < rows.length; start += shoppingPerPage) {
+    for (let start = 0; start < items.length; start += shoppingPerPage) {
       const page = shoppingDoc.pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
       drawHeader(shoppingDoc, page, {
         title: "lista de compras",
@@ -1066,7 +1049,7 @@ async function buildAllPdfsOptimized(params: {
         alturaCm: params.alturaCm,
         showMetrics: false,
       });
-      drawShoppingFrame(shoppingDoc, page, rows.slice(start, start + shoppingPerPage), params.shoppingDays);
+      drawShoppingFrame(shoppingDoc, page, items.slice(start, start + shoppingPerPage), params.shoppingDays);
       drawFooter(shoppingDoc, page);
     }
     shoppingPdf = Buffer.from(await shoppingDoc.pdf.save());
@@ -1129,13 +1112,15 @@ async function buildAllPdfsOptimized(params: {
   };
 }
 
-function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, rows: ShoppingRow[], shoppingDays: number) {
+function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, items: ShoppingItem[], shoppingDays: number) {
   const boxX = PAGE_MARGIN_X + 4;
   const boxWidth = PAGE_WIDTH - (PAGE_MARGIN_X + 4) * 2;
+
+  // Altura dinâmica: quadrado acompanha o conteúdo, limitado pelo espaço disponível
   const maxBoxH = CONTENT_TOP - CONTENT_BOTTOM - 4;
-  const dynH = SHOP_HEADER_H + rows.length * SHOP_LINE_H + SHOP_BOTTOM_PAD;
+  const dynH = SHOP_HEADER_H + items.length * SHOP_LINE_H + SHOP_BOTTOM_PAD;
   const boxHeight = Math.min(dynH, maxBoxH);
-  const boxY = CONTENT_TOP - boxHeight;
+  const boxY = CONTENT_TOP - boxHeight;  // ancorado no topo (CONTENT_TOP)
 
   drawRoundedRect(page, boxX, boxY, boxWidth, boxHeight, BOX_RADIUS, {
     fillColor: rgb(1, 1, 1),
@@ -1144,7 +1129,7 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, rows: ShoppingRow[], s
     borderWidth: 0.8,
   });
 
-  page.drawText(`quantidades totais para ${shoppingDays} dias`, {
+  page.drawText(`quantidades totais para ${shoppingDays} dias - quantidades do alimento cru ou em natura`, {
     x: boxX + 18,
     y: boxY + boxHeight - 26,
     size: 10,
@@ -1153,21 +1138,10 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, rows: ShoppingRow[], s
   });
 
   let cursorY = boxY + boxHeight - SHOP_HEADER_H;
-  rows.forEach((row) => {
-    if (cursorY < boxY + SHOP_BOTTOM_PAD) return;
-    if (row.kind === "section") {
-      page.drawText(row.title, {
-        x: boxX + 24,
-        y: cursorY,
-        size: 9.5,
-        font: doc.fontBold,
-        color: row.title.startsWith("SUBSTITUI") ? rgb(0.12, 0.34, 0.62) : rgb(0.12, 0.39, 0.25),
-      });
-      cursorY -= SHOP_LINE_H;
-      return;
-    }
 
-    const item = row.item;
+  items.forEach((item) => {
+    if (cursorY < boxY + SHOP_BOTTOM_PAD) return;
+
     page.drawCircle({
       x: boxX + 16,
       y: cursorY + 5,
@@ -1175,36 +1149,47 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, rows: ShoppingRow[], s
       color: rgb(0.17, 0.63, 0.28),
     });
 
+    // Simplified name + raw weight conversion
     const simpleName = simplifyFoodName(item.name);
     const form = getFoodPreparationForm(item.name, item.forma_preparo);
     const conversion = convertToPurchaseQuantity(Number(item.qty ?? 0), item.name, item.unit || "g", form);
     const qtyText = Number(item.qty) > 0
       ? formatShoppingQuantity(conversion.quantity, item.unit || "g")
-      : (item.displayQty || "—");
-    const label = `${simpleName} · ${conversion.formLabel}`;
-    const maxLabelWidth = boxWidth - 155;
-    const nameLines = wrapText(label, maxLabelWidth, doc.fontBold, 10.5);
-    const firstLine = nameLines[0] || label;
-    const nameW = doc.fontBold.widthOfTextAtSize(firstLine, 10.5);
-    const qtyW = doc.fontBold.widthOfTextAtSize(qtyText, 11.5);
-    const dotW = doc.fontRegular.widthOfTextAtSize(".", 10.5);
-    const dotsAreaWidth = boxWidth - 24 - 18 - nameW - qtyW - 12;
-    const dots = ".".repeat(Math.max(2, Math.floor(dotsAreaWidth / dotW)));
+      : (item.displayQty || `${item.qty ?? ""} ${item.unit ?? ""}`.trim());
 
+    const maxLabelWidth = boxWidth - 60;
+    const nameLines = wrapText(simpleName, maxLabelWidth, doc.fontBold, 11.5);
+    const firstLine = nameLines[0] || simpleName;
+
+    // Cálculo correto dos pontilhados: preenchem do fim do nome até o início da quantidade
+    const nameW = doc.fontBold.widthOfTextAtSize(firstLine, 11.5);
+    const qtyW = doc.fontBold.widthOfTextAtSize(qtyText, 11.5);
+    const dotW = doc.fontRegular.widthOfTextAtSize(".", 11.5);
+    // nameStartX = boxX + 24; qtyEndX = boxX + boxWidth - 18
+    // dotsArea = boxWidth - 24 - 18 - nameW - qtyW - 4 (4pt buffer)
+    const dotsAreaWidth = boxWidth - 24 - 18 - nameW - qtyW - 4;
+    const dotCount = Math.max(2, Math.floor(dotsAreaWidth / dotW));
+    const dots = ".".repeat(dotCount);
+
+    // Desenha nome
     page.drawText(firstLine, {
       x: boxX + 24,
       y: cursorY,
-      size: 10.5,
+      size: 11.5,
       font: doc.fontBold,
       color: rgb(0.08, 0.08, 0.08),
     });
+
+    // Desenha pontilhados logo após o nome (encostando na quantidade)
     page.drawText(dots, {
-      x: boxX + 24 + nameW + 2,
+      x: boxX + 24 + nameW + 1,
       y: cursorY,
-      size: 10.5,
+      size: 11.5,
       font: doc.fontRegular,
       color: rgb(0.4, 0.4, 0.4),
     });
+
+    // Desenha quantidade alinhada à direita do quadrado
     page.drawText(qtyText, {
       x: boxX + boxWidth - 18 - qtyW,
       y: cursorY,
@@ -1212,13 +1197,16 @@ function drawShoppingFrame(doc: LayoutDoc, page: PDFPage, rows: ShoppingRow[], s
       font: doc.fontBold,
       color: rgb(0.08, 0.08, 0.08),
     });
+
     cursorY -= SHOP_LINE_H;
+
+    // Linhas adicionais do nome (quebra de linha)
     for (let ni = 1; ni < nameLines.length; ni++) {
       if (cursorY < boxY + SHOP_BOTTOM_PAD) break;
       page.drawText(nameLines[ni], {
         x: boxX + 24,
         y: cursorY,
-        size: 10.5,
+        size: 11.5,
         font: doc.fontBold,
         color: rgb(0.08, 0.08, 0.08),
       });
@@ -1237,11 +1225,11 @@ async function buildShoppingListPdf(params: {
   shoppingList: ShoppingItem[];
 }) {
   const doc = await createLayoutDoc();
-  const rows = createShoppingRows(params.shoppingList);
+  const items = params.shoppingList.length > 0 ? params.shoppingList : [{ name: "Nenhum item disponível", displayQty: "—" }];
   const maxBoxH = CONTENT_TOP - CONTENT_BOTTOM - 4;
   const perPage = Math.max(1, Math.floor((maxBoxH - SHOP_HEADER_H - SHOP_BOTTOM_PAD) / SHOP_LINE_H));
 
-  for (let start = 0; start < rows.length; start += perPage) {
+  for (let start = 0; start < items.length; start += perPage) {
     const page = addBasePage(doc, {
       title: "lista de compras",
       nomePaciente: params.nomePaciente,
@@ -1252,7 +1240,7 @@ async function buildShoppingListPdf(params: {
       showMetrics: false,
     });
 
-    drawShoppingFrame(doc, page, rows.slice(start, start + perPage), params.shoppingDays);
+    drawShoppingFrame(doc, page, items.slice(start, start + perPage), params.shoppingDays);
   }
 
   return Buffer.from(await doc.pdf.save());
