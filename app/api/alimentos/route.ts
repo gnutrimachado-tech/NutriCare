@@ -12,6 +12,7 @@ type AlimentoInput = {
   carboidratos?: unknown;
   gorduras?: unknown;
   fibras?: unknown;
+  forma_preparo?: unknown;
 };
 
 function toNonNegativeNumber(value: unknown): number | null {
@@ -33,6 +34,7 @@ function toClientFood(food: {
   carboidratos: { toNumber(): number } | null;
   gorduras: { toNumber(): number } | null;
   fibras: { toNumber(): number } | null;
+  forma_preparo: string | null;
 }) {
   return {
     n: food.nome,
@@ -41,6 +43,7 @@ function toClientFood(food: {
     c: food.carboidratos?.toNumber() ?? 0,
     l: food.gorduras?.toNumber() ?? 0,
     f: food.fibras?.toNumber() ?? 0,
+    forma_preparo: food.forma_preparo ?? null,
     ca: 0,
     fe: 0,
   };
@@ -67,6 +70,7 @@ export async function GET() {
         carboidratos: true,
         gorduras: true,
         fibras: true,
+        forma_preparo: true,
       },
       orderBy: { nome: "asc" },
     });
@@ -110,6 +114,8 @@ export async function POST(request: NextRequest) {
   const carboidratos = toNonNegativeNumber(body.carboidratos);
   const gorduras = toNonNegativeNumber(body.gorduras);
   const fibras = body.fibras === undefined ? 0 : toNonNegativeNumber(body.fibras);
+  const allowedForms = new Set(["cru_in_natura", "cozido", "grelhado", "assado", "frito", "refogado", "seco_desidratado", "pronto_consumo", "nao_informado"]);
+  const forma_preparo = typeof body.forma_preparo === "string" && allowedForms.has(body.forma_preparo) ? body.forma_preparo : "nao_informado";
 
   if ([calorias, proteinas, carboidratos, gorduras, fibras].some((value) => value === null)) {
     return NextResponse.json(
@@ -130,6 +136,7 @@ export async function POST(request: NextRequest) {
     const values = {
       nome,
       categoria: "Personalizado",
+      forma_preparo,
       calorias: calorias!,
       proteinas: proteinas!,
       carboidratos: carboidratos!,
@@ -148,6 +155,7 @@ export async function POST(request: NextRequest) {
             carboidratos: true,
             gorduras: true,
             fibras: true,
+            forma_preparo: true,
           },
         })
       : await prisma.alimentos.create({
@@ -159,6 +167,7 @@ export async function POST(request: NextRequest) {
             carboidratos: true,
             gorduras: true,
             fibras: true,
+            forma_preparo: true,
           },
         });
 
